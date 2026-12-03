@@ -1,0 +1,126 @@
+/*
+ * Design tokens. Every colour, radius, shadow and spacing value used by the
+ * app comes from here, so a rebrand or theme change is a one-file edit.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+  --text-3xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.55;
+
+  /* Spacing (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+
+  /* Shape */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  /* Layout */
+  --container: 1160px;
+  --header-h: 64px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+
+  /* Surfaces and text — light */
+  --bg: #f5f8f7;
+  --surface: #ffffff;
+  --surface-2: #edf3f1;
+  --surface-3: #e1ebe7;
+  --border: #d5e0dc;
+  --border-strong: #b5c7c0;
+  --text: #0e1d1a;
+  --text-2: #37504b;
+  --muted: #5b716c;
+  --on-brand: #ffffff;
+
+  /* Brand */
+  --primary: #0b7a62;
+  --primary-hover: #09664f;
+  --primary-soft: #d6efe7;
+  --focus-ring: 0 0 0 3px rgba(11, 122, 98, 0.35);
+
+  /* Status */
+  --success: #15803d;
+  --success-soft: #dcf4e3;
+  --warning: #a86a0c;
+  --warning-soft: #fcefd2;
+  --danger: #c2362f;
+  --danger-soft: #fbe2e0;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(14, 29, 26, 0.06);
+  --shadow-md: 0 6px 20px rgba(14, 29, 26, 0.08);
+  --shadow-lg: 0 18px 48px rgba(14, 29, 26, 0.16);
+
+  /* Subject accents (overridden per .accent-* class) */
+  --accent: #0b7a62;
+  --accent-soft: #d6efe7;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #07120f;
+  --surface: #0e1d19;
+  --surface-2: #122720;
+  --surface-3: #183229;
+  --border: #224037;
+  --border-strong: #2f5249;
+  --text: #e8f2ee;
+  --text-2: #b8cbc4;
+  --muted: #8ba49c;
+  --on-brand: #04110d;
+
+  --primary: #2fc09c;
+  --primary-hover: #56d6b5;
+  --primary-soft: #0f3a30;
+  --focus-ring: 0 0 0 3px rgba(47, 192, 156, 0.45);
+
+  --success: #4ade80;
+  --success-soft: #10301f;
+  --warning: #fbbf24;
+  --warning-soft: #372a0c;
+  --danger: #ff7a72;
+  --danger-soft: #3a1716;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Subject accents. Each pair is tuned for contrast in both themes. */
+.accent-emerald { --accent: #0b8f6a; --accent-soft: #d4f1e6; }
+.accent-sky { --accent: #0a6fb0; --accent-soft: #d8ecfa; }
+.accent-violet { --accent: #6d4fd1; --accent-soft: #e7e0fb; }
+.accent-amber { --accent: #9a5f00; --accent-soft: #fbeccb; }
+.accent-rose { --accent: #b72f58; --accent-soft: #fbe0e8; }
+
+:root[data-theme='dark'] .accent-emerald { --accent: #3ed5a8; --accent-soft: #0f3a2e; }
+:root[data-theme='dark'] .accent-sky { --accent: #6cc3f5; --accent-soft: #0d2d42; }
+:root[data-theme='dark'] .accent-violet { --accent: #b29cff; --accent-soft: #241d45; }
+:root[data-theme='dark'] .accent-amber { --accent: #fbbf4a; --accent-soft: #3a2b0c; }
+:root[data-theme='dark'] .accent-rose { --accent: #ff7d9c; --accent-soft: #3d1624; }

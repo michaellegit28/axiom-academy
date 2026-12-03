@@ -1,0 +1,13 @@
+{
+  "name": "Gen 300+ — JAMB practice",
+  "short_name": "Gen 300+",
+  "description": "JAMB/UTME practice with timed mock exams, subject drills and clear explanations.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07120f",
+  "theme_color": "#0b7a62",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

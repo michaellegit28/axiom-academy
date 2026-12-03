@@ -1,0 +1,152 @@
+import type { Attempt, AnswerRecord, AttemptMode, SubjectId } from '../types';
+
+/**
+ * All learner data stays in this browser's localStorage. Keys are versioned so
+ * a future schema change can migrate data instead of silently breaking it.
+ * Every read is guarded: corrupt or unavailable storage degrades to an empty
+ * state rather than crashing the page.
+ */
+const PREFIX = 'gen300.v1';
+export const STORAGE_KEYS = {
+  attempts: `${PREFIX}.attempts`,
+  mockDraft: `${PREFIX}.mock-draft`,
+  theme: `${PREFIX}.theme`,
+} as const;
+
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+function read(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string): boolean {
+  try {
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function remove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable — nothing to remove */
+  }
+}
+
+function isAnswerRecord(value: unknown): value is AnswerRecord {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.questionId === 'string' && (v.selected === null || typeof v.selected === 'number');
+}
+
+function isAttempt(value: unknown): value is Attempt {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === 'string' &&
+    (v.mode === 'practice' || v.mode === 'mock') &&
+    Array.isArray(v.subjects) &&
+    typeof v.startedAt === 'string' &&
+    typeof v.finishedAt === 'string' &&
+    typeof v.durationSeconds === 'number' &&
+    Array.isArray(v.questionIds) &&
+    Array.isArray(v.answers) &&
+    v.answers.every(isAnswerRecord)
+  );
+}
+
+/** Returns all saved attempts, newest first. Invalid entries are dropped. */
+export function loadAttempts(): Attempt[] {
+  const raw = read(STORAGE_KEYS.attempts);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isAttempt).sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+  } catch {
+    return [];
+  }
+}
+
+export function getAttempt(id: string): Attempt | undefined {
+  return loadAttempts().find((attempt) => attempt.id === id);
+}
+
+export function saveAttempt(attempt: Attempt): boolean {
+  const existing = loadAttempts().filter((a) => a.id !== attempt.id);
+  return write(STORAGE_KEYS.attempts, JSON.stringify([attempt, ...existing]));
+}
+
+export function clearAttempts(): void {
+  remove(STORAGE_KEYS.attempts);
+}
+
+/** An in-progress mock exam, so a refresh does not lose the candidate's work. */
+export interface MockDraft {
+  subjects: SubjectId[];
+  questionIds: string[];
+  answers: Record<string, number | null>;
+  flagged: string[];
+  currentIndex: number;
+  /** Epoch milliseconds when the exam must end. Used instead of a countdown so reloads stay accurate. */
+  endsAt: number;
+  startedAt: string;
+}
+
+export function loadMockDraft(): MockDraft | null {
+  const raw = read(STORAGE_KEYS.mockDraft);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<MockDraft>;
+    if (
+      !parsed ||
+      !Array.isArray(parsed.questionIds) ||
+      typeof parsed.endsAt !== 'number' ||
+      typeof parsed.currentIndex !== 'number'
+    ) {
+      return null;
+    }
+    return {
+      subjects: (parsed.subjects ?? []) as SubjectId[],
+      questionIds: parsed.questionIds,
+      answers: parsed.answers ?? {},
+      flagged: parsed.flagged ?? [],
+      currentIndex: parsed.currentIndex,
+      endsAt: parsed.endsAt,
+      startedAt: parsed.startedAt ?? new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveMockDraft(draft: MockDraft): void {
+  write(STORAGE_KEYS.mockDraft, JSON.stringify(draft));
+}
+
+export function clearMockDraft(): void {
+  remove(STORAGE_KEYS.mockDraft);
+}
+
+export function loadTheme(): ThemePreference {
+  const raw = read(STORAGE_KEYS.theme);
+  return raw === 'light' || raw === 'dark' ? raw : 'system';
+}
+
+export function saveTheme(theme: ThemePreference): void {
+  if (theme === 'system') remove(STORAGE_KEYS.theme);
+  else write(STORAGE_KEYS.theme, theme);
+}
+
+/** Opaque, sortable-enough identifier for attempts. */
+export function newId(prefix: AttemptMode | 'x'): string {
+  const random = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${random}`;
+}

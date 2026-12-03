@@ -1,0 +1,82 @@
+import { useId } from 'react';
+import { getSubject } from '../data/subjects';
+import type { Question } from '../types';
+import { Icon } from './Icon';
+
+const LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+interface QuestionCardProps {
+  question: Question;
+  /** Zero-based position in the current session, used for "Question n of N". */
+  position: number;
+  total: number;
+  selected: number | null;
+  onSelect: (index: number) => void;
+  /** When true, reveals the correct answer and explanation (practice mode). */
+  revealAnswer?: boolean;
+  disabled?: boolean;
+}
+
+export function QuestionCard({
+  question,
+  position,
+  total,
+  selected,
+  onSelect,
+  revealAnswer = false,
+  disabled = false,
+}: QuestionCardProps) {
+  const promptId = useId();
+  const subject = getSubject(question.subject);
+  const isCorrect = selected !== null && selected === question.answerIndex;
+
+  return (
+    <article className="card question" aria-labelledby={promptId}>
+      <header className="question__meta">
+        <span className={`badge accent-${subject?.accent ?? 'emerald'}`}>{subject?.name ?? question.subject}</span>
+        <span className="badge badge--muted">{question.topic}</span>
+        <span className="question__count">
+          Question {position + 1} of {total}
+        </span>
+      </header>
+
+      <p id={promptId} className="question__prompt">
+        {question.prompt}
+      </p>
+
+      <div className="options" role="group" aria-labelledby={promptId}>
+        {question.options.map((option, index) => {
+          const isSelected = selected === index;
+          const isAnswer = index === question.answerIndex;
+          const classes = ['option'];
+          if (isSelected) classes.push('is-selected');
+          if (revealAnswer && isAnswer) classes.push('is-correct');
+          if (revealAnswer && isSelected && !isAnswer) classes.push('is-wrong');
+
+          return (
+            <button
+              key={`${index}-${option}`}
+              type="button"
+              className={classes.join(' ')}
+              aria-pressed={isSelected}
+              disabled={disabled}
+              onClick={() => onSelect(index)}
+            >
+              <span className="option__letter">{LETTERS[index]}</span>
+              <span className="option__text">{option}</span>
+              {revealAnswer && isAnswer && <Icon name="check" size={18} className="option__state" />}
+              {revealAnswer && isSelected && !isAnswer && <Icon name="x" size={18} className="option__state" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {revealAnswer && selected !== null && (
+        <div className={isCorrect ? 'feedback feedback--correct' : 'feedback feedback--wrong'} role="status">
+          <strong>{isCorrect ? 'Correct.' : `Not quite. The answer is ${LETTERS[question.answerIndex]}.`}</strong>
+          <p>{question.explanation}</p>
+        </div>
+      )}
+    </article>
+  );
+}
