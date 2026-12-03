@@ -1,11 +1,30 @@
 import { QUESTIONS } from '../data/questions';
 import type { Attempt, Question } from '../types';
-import { scoreAnswers, type TopicScore } from './scoring';
+import { estimateTotal, scoreAnswers, type ScoreSummary, type TopicScore } from './scoring';
 
 /** Resolves stored question IDs against the bank. Unknown IDs are dropped. */
 export function findQuestions(ids: readonly string[], bank: readonly Question[] = QUESTIONS): Question[] {
   const byId = new Map(bank.map((q) => [q.id, q]));
   return ids.map((id) => byId.get(id)).filter((q): q is Question => q !== undefined);
+}
+
+export interface AttemptScore {
+  result: ScoreSummary;
+  /** Estimated JAMB total out of 400. Only mock exams have one. */
+  jambEstimate: number | null;
+  /** Questions from this attempt that are no longer in the bank. */
+  missing: number;
+}
+
+/** Scores one saved attempt, including the JAMB estimate for mock exams. */
+export function scoreAttempt(attempt: Attempt, bank: readonly Question[] = QUESTIONS): AttemptScore {
+  const questions = findQuestions(attempt.questionIds, bank);
+  const result = scoreAnswers(questions, attempt.answers);
+  const jambEstimate =
+    attempt.mode === 'mock'
+      ? estimateTotal(result.bySubject.map((s) => ({ subject: s.subject, correct: s.correct })))
+      : null;
+  return { result, jambEstimate, missing: attempt.questionIds.length - questions.length };
 }
 
 export interface HistorySummary {
@@ -26,8 +45,7 @@ export function summarizeHistory(attempts: readonly Attempt[], bank: readonly Qu
   const percents: number[] = [];
 
   for (const attempt of attempts) {
-    const questions = findQuestions(attempt.questionIds, bank);
-    const result = scoreAnswers(questions, attempt.answers);
+    const { result } = scoreAttempt(attempt, bank);
     percents.push(result.percent);
     questionsAnswered += result.attempted;
     totalSeconds += attempt.durationSeconds;

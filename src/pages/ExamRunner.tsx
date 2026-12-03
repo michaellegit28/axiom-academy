@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Brand } from '../components/Brand';
+import { Calculator } from '../components/Calculator';
 import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
 import { ProgressBar } from '../components/ui';
 import { getSubject } from '../data/subjects';
+import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useNow } from '../hooks/useNow';
-import { useAttempts } from '../hooks/useAttemptStore';
 import { createAttempt } from '../lib/attempts';
 import { findQuestions } from '../lib/progress';
+import { firstName, useStudentName } from '../lib/profile';
 import { formatDuration } from '../lib/scoring';
 import { clearMockDraft, loadMockDraft, saveMockDraft, type MockDraft } from '../lib/storage';
 import type { Question } from '../types';
@@ -23,6 +25,7 @@ export default function ExamRunner() {
   useDocumentTitle('Mock exam in progress');
   const navigate = useNavigate();
   const { add } = useAttempts();
+  const name = useStudentName();
 
   const [draft, setDraft] = useState<MockDraft | null>(() => loadMockDraft());
   const [confirming, setConfirming] = useState(false);
@@ -110,7 +113,7 @@ export default function ExamRunner() {
   const answeredCount = Object.values(draft.answers).filter((v) => v !== null && v !== undefined).length;
   const unansweredCount = questions.length - answeredCount;
   const flaggedCount = draft.flagged.length;
-  const timerTone = remainingSeconds <= 60 ? 'is-danger' : remainingSeconds <= 300 ? 'is-warning' : '';
+  const timerTone = remainingSeconds <= 300 ? 'is-danger' : remainingSeconds <= 900 ? 'is-warning' : '';
   const subjectNames = draft.subjects.map((id) => getSubject(id)?.name ?? id).join(' · ');
 
   // Group the navigator by subject while keeping the global question number.
@@ -126,8 +129,8 @@ export default function ExamRunner() {
     <div className="exam">
       <header className="exam__top">
         <Brand compact />
-        <div className="exam__title" aria-hidden="true">
-          <span className="small muted">Mock exam</span>
+        <div className="exam__title">
+          <span className="small muted">{name ? `${firstName(name)}’s mock exam` : 'Mock exam'}</span>
           <span>{subjectNames}</span>
         </div>
         <div className={`exam__timer ${timerTone}`} role="timer" aria-label="Time remaining">
@@ -190,6 +193,7 @@ export default function ExamRunner() {
         <section className="exam__main">
           {current && (
             <QuestionCard
+              key={current.id}
               question={current}
               position={draft.currentIndex}
               total={questions.length}
@@ -223,6 +227,8 @@ export default function ExamRunner() {
         </section>
       </div>
 
+      <Calculator />
+
       {confirming && (
         <div className="modal-backdrop" role="presentation">
           <div className="modal card" role="dialog" aria-modal="true" aria-labelledby="submit-title">
@@ -231,7 +237,7 @@ export default function ExamRunner() {
             </h2>
             <p className="muted">
               {unansweredCount > 0
-                ? `You have ${unansweredCount} unanswered question${unansweredCount === 1 ? '' : 's'}. Unanswered questions score zero.`
+                ? `You have ${unansweredCount} unanswered question${unansweredCount === 1 ? '' : 's'}. Unanswered questions score zero, as there is no negative marking.`
                 : 'All questions are answered.'}
               {flaggedCount > 0 && ` ${flaggedCount} question${flaggedCount === 1 ? ' is' : 's are'} flagged.`}
             </p>

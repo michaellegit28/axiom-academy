@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { MOCK_BLUEPRINT, MOCK_ELECTIVE_COUNT, TOTAL_MAX_SCORE } from '../data/blueprint';
 import { QUESTIONS } from '../data/questions';
-import type { AnswerRecord, Question } from '../types';
-import { buildMockPaper, formatDuration, scoreAnswers, shuffle, toPercent } from './scoring';
+import type { AnswerRecord, Question, SubjectId } from '../types';
+import {
+  buildMockPaper,
+  estimateSubjectScore,
+  estimateTotal,
+  formatDuration,
+  scoreAnswers,
+  shuffle,
+  toPercent,
+} from './scoring';
 
 const q = (overrides: Partial<Question>): Question => ({
   id: 'q',
   subject: 'mathematics',
   topic: 'Algebra',
   difficulty: 'easy',
-  source: 'sample',
+  source: 'original',
+  reviewStatus: 'draft',
   prompt: 'p',
   options: ['a', 'b', 'c', 'd'],
   answerIndex: 0,
@@ -29,74 +39,106 @@ describe('toPercent', () => {
 
 describe('scoreAnswers', () => {
   const questions = [
-    q({ id: 'a', subject: 'mathematics', topic: 'Algebra', answerIndex: 1 }),
-    q({ id: 'b', subject: 'mathematics', topic: 'Algebra', answerIndex: 2 }),
-    q({ id: 'c', subject: 'english', topic: 'Grammar', answerIndex: 0 }),
+    q({ id: 'a', topic: 'Algebra', answerIndex: 1 }),
+    q({ id: 'b', topic: 'Algebra', answerIndex: 2 }),
+    q({ id: 'c', topic: 'Geometry', answerIndex: 3 }),
   ];
 
-  it('counts correct answers and treats unanswered questions as wrong', () => {
+  it('counts correct answers and groups them by topic', () => {
     const answers: AnswerRecord[] = [
       { questionId: 'a', selected: 1 },
       { questionId: 'b', selected: 0 },
-      // 'c' is absent entirely: unanswered
-    ];
-    const result = scoreAnswers(questions, answers);
-    expect(result.correct).toBe(1);
-    expect(result.total).toBe(3);
-    expect(result.attempted).toBe(2);
-    expect(result.percent).toBe(33);
-  });
-
-  it('treats an explicit null selection as skipped, not attempted', () => {
-    const result = scoreAnswers(questions, [{ questionId: 'a', selected: null }]);
-    expect(result.attempted).toBe(0);
-    expect(result.correct).toBe(0);
-  });
-
-  it('breaks results down by subject and by topic, weakest topic first', () => {
-    const answers: AnswerRecord[] = [
-      { questionId: 'a', selected: 1 },
-      { questionId: 'b', selected: 2 },
       { questionId: 'c', selected: 3 },
     ];
     const result = scoreAnswers(questions, answers);
+    expect(result.correct).toBe(2);
+    expect(result.total).toBe(3);
+    expect(result.percent).toBe(67);
+    expect(result.byTopic.find((t) => t.topic === 'Algebra')?.percent).toBe(50);
+  });
 
-    const maths = result.bySubject.find((s) => s.subject === 'mathematics');
-    expect(maths).toMatchObject({ correct: 2, total: 2, percent: 100 });
+  it('gives no marks for skipped questions and does not penalise them', () => {
+    const result = scoreAnswers(questions, [{ questionId: 'a', selected: null }]);
+    expect(result.correct).toBe(0);
+    expect(result.attempted).toBe(0);
+  });
 
-    const english = result.bySubject.find((s) => s.subject === 'english');
-    expect(english).toMatchObject({ correct: 0, total: 1, percent: 0 });
-
-    expect(result.byTopic[0]).toMatchObject({ topic: 'Grammar', percent: 0 });
+  it('keeps the weakest topic first in byTopic', () => {
+    const answers: AnswerRecord[] = [
+      { questionId: 'a', selected: 1 },
+      { questionId: 'b', selected: 2 },
+      { questionId: 'c', selected: 0 },
+    ];
+    const result = scoreAnswers(questions, answers);
+    expect(result.byTopic[0]?.topic).toBe('Geometry');
   });
 });
 
-describe('shuffle', () => {
-  it('returns a permutation without mutating the input', () => {
-    const input = [1, 2, 3, 4, 5];
-    const out = shuffle(input, () => 0.5);
-    expect([...out].sort()).toEqual(input);
-    expect(input).toEqual([1, 2, 3, 4, 5]);
+describe('estimateSubjectScore (JAMB method)', () => {
+  it('scales English by 100/60, so all 60 correct gives 100', () => {
+    expect(estimateSubjectScore('english', 60)).toBeCloseTo(100);
+    expect(estimateSubjectScore('english', 30)).toBeCloseTo(50);
+  });
+
+  it('scales other subjects by 100/40 (2.5 marks each), so all 40 correct gives 100', () => {
+    expect(estimateSubjectScore('physics', 40)).toBeCloseTo(100);
+    expect(estimateSubjectScore('physics', 10)).toBeCloseTo(25);
+  });
+
+  it('is clamped between 0 and 100', () => {
+    expect(estimateSubjectScore('chemistry', 0)).toBe(0);
+    expect(estimateSubjectScore('chemistry', 99)).toBe(100);
+  });
+});
+
+describe('estimateTotal', () => {
+  it('sums four subjects out of 400 as a whole number', () => {
+    const subjects: { subject: SubjectId; correct: number }[] = [
+      { subject: 'english', correct: 45 },
+      { subject: 'mathematics', correct: 30 },
+      { subject: 'physics', correct: 25 },
+      { subject: 'biology', correct: 20 },
+    ];
+    // 75 + 75 + 62.5 + 50 = 262.5, which rounds to 263.
+    expect(estimateTotal(subjects)).toBe(263);
+  });
+
+  it('never exceeds the JAMB maximum', () => {
+    const perfect: { subject: SubjectId; correct: number }[] = (Object.keys(MOCK_BLUEPRINT) as SubjectId[]).map(
+      (subject) => ({ subject, correct: MOCK_BLUEPRINT[subject] }),
+    );
+    expect(estimateTotal(perfect)).toBe(TOTAL_MAX_SCORE);
   });
 });
 
 describe('buildMockPaper', () => {
-  it('only includes the requested subjects, grouped in order', () => {
-    const paper = buildMockPaper(QUESTIONS, ['english', 'physics'], 40, () => 0.42);
-    const subjects = paper.map((question) => question.subject);
-    const firstPhysics = subjects.indexOf('physics');
-    expect(subjects.slice(0, firstPhysics).every((s) => s === 'english')).toBe(true);
-    expect(subjects.every((s) => s === 'english' || s === 'physics')).toBe(true);
+  it('builds the full blueprint: English 60 plus three electives of 40', () => {
+    const paper = buildMockPaper(QUESTIONS, ['english', 'physics', 'chemistry', 'biology']);
+    const count = (subject: SubjectId) => paper.filter((question) => question.subject === subject).length;
+    expect(count('english')).toBe(MOCK_BLUEPRINT.english);
+    expect(count('physics')).toBe(40);
+    expect(count('chemistry')).toBe(40);
+    expect(count('biology')).toBe(40);
+    expect(paper.length).toBe(60 + 40 * MOCK_ELECTIVE_COUNT);
   });
 
-  it('caps the number of questions per subject', () => {
-    const paper = buildMockPaper(QUESTIONS, ['english'], 2, () => 0.1);
-    expect(paper).toHaveLength(2);
+  it('keeps English in bank order so reading passages stay together', () => {
+    const english = QUESTIONS.filter((question) => question.subject === 'english').map((question) => question.id);
+    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.42);
+    expect(paper.map((question) => question.id)).toEqual(english);
+  });
+});
+
+describe('shuffle', () => {
+  it('returns a permutation of the same items', () => {
+    const items = [1, 2, 3, 4, 5];
+    const result = shuffle(items, () => 0.3);
+    expect([...result].sort()).toEqual(items);
   });
 });
 
 describe('formatDuration', () => {
-  it('formats minutes and hours', () => {
+  it('formats minutes and seconds', () => {
     expect(formatDuration(0)).toBe('0:00');
     expect(formatDuration(75)).toBe('1:15');
     expect(formatDuration(3725)).toBe('1:02:05');

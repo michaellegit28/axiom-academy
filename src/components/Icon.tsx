@@ -72,6 +72,19 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   shield: <path d="M12 2 4 5v6c0 5 3.5 9.3 8 11 4.5-1.7 8-6 8-11V5z" />,
   trash: <path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15" />,
+  calc: (
+    <>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01" />
+    </>
+  ),
+  pencil: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </>
+  ),
+  spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
 };
 
 export type IconName =
@@ -94,7 +107,10 @@ export type IconName =
   | 'menu'
   | 'target'
   | 'shield'
-  | 'trash';
+  | 'trash'
+  | 'calc'
+  | 'pencil'
+  | 'spark';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;

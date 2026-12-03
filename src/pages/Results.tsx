@@ -6,7 +6,8 @@ import { EmptyState, PageHeader, ProgressBar, ScoreRing } from '../components/ui
 import { getSubject } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { findQuestions } from '../lib/progress';
-import { formatDuration, scoreAnswers, type SubjectScore } from '../lib/scoring';
+import { firstName, useStudentName } from '../lib/profile';
+import { estimateSubjectScore, estimateTotal, formatDuration, scoreAnswers, type SubjectScore } from '../lib/scoring';
 import { getAttempt } from '../lib/storage';
 import type { Attempt, Question } from '../types';
 
@@ -14,7 +15,7 @@ type ReviewFilter = 'all' | 'incorrect' | 'skipped' | 'correct';
 
 export default function Results() {
   const { attemptId } = useParams();
-  const attempt = useMemo<Attempt | undefined>(() => (attemptId ? getAttempt(attemptId) : undefined), [attemptId]);
+  const attempt = useMemo(() => (attemptId ? getAttempt(attemptId) : undefined), [attemptId]);
   useDocumentTitle(attempt ? 'Results' : 'Results not found');
 
   if (!attempt) {
@@ -33,12 +34,29 @@ export default function Results() {
   return <ResultsView attempt={attempt} />;
 }
 
+function headlineFor(percent: number, name: string | null): string {
+  const who = name ? `, ${firstName(name)}` : '';
+  if (percent >= 70) return `Strong result${who}`;
+  if (percent >= 50) return `Good progress${who}`;
+  return `Keep going${who}`;
+}
+
 function ResultsView({ attempt }: { attempt: Attempt }) {
+  const name = useStudentName();
   const [filter, setFilter] = useState<ReviewFilter>('all');
+  const isMock = attempt.mode === 'mock';
 
   const questions: Question[] = useMemo(() => findQuestions(attempt.questionIds), [attempt]);
   const result = useMemo(() => scoreAnswers(questions, attempt.answers), [questions, attempt]);
   const answerById = useMemo(() => new Map(attempt.answers.map((a) => [a.questionId, a.selected])), [attempt]);
+
+  const jambTotal = isMock
+    ? estimateTotal(result.bySubject.map((s) => ({ subject: s.subject, correct: s.correct })))
+    : null;
+  const subjectRows = result.bySubject.map((entry) => ({
+    ...entry,
+    estimate: estimateSubjectScore(entry.subject, entry.correct),
+  }));
 
   const missingCount = attempt.questionIds.length - questions.length;
   const weakTopics = result.byTopic.filter((t) => t.total > 0 && t.percent < 60).slice(0, 4);
@@ -59,10 +77,9 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
     correct: reviewItems.filter((i) => i.status === 'correct').length,
   };
 
-  const headline =
-    result.percent >= 70 ? 'Strong result' : result.percent >= 50 ? 'Good progress' : 'Keep going';
-  const modeLabel = attempt.mode === 'mock' ? 'Mock exam' : 'Practice session';
+  const modeLabel = isMock ? 'Mock exam' : 'Practice session';
   const subjectNames = attempt.subjects.map((id) => getSubject(id)?.name ?? id).join(' · ');
+  const headline = isMock ? `Your estimated JAMB score${name ? `, ${firstName(name)}` : ''}` : headlineFor(result.percent, name);
 
   return (
     <div className="container stack-xl">
@@ -74,14 +91,22 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
           timeStyle: 'short',
         })}`}
         actions={
-          <Link to={attempt.mode === 'mock' ? '/exam' : '/subjects'} className="btn btn--ghost">
-            {attempt.mode === 'mock' ? 'New mock exam' : 'Practise more'} <Icon name="arrow-right" size={16} />
+          <Link to={isMock ? '/exam' : '/subjects'} className="btn btn--ghost">
+            {isMock ? 'New mock exam' : 'Practise more'} <Icon name="arrow-right" size={16} />
           </Link>
         }
       />
 
       <section className="results-hero card">
-        <ScoreRing percent={result.percent} />
+        {isMock && jambTotal !== null ? (
+          <div className="estimate" aria-label={`Estimated total ${jambTotal} out of 400`}>
+            <span className="small muted">Estimated total</span>
+            <strong className="estimate__value">{jambTotal}</strong>
+            <span className="small muted">out of 400</span>
+          </div>
+        ) : (
+          <ScoreRing percent={result.percent} />
+        )}
         <div className="results-hero__stats">
           <div>
             <span className="small muted">Correct</span>
@@ -103,6 +128,12 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
               <strong>{getSubject(weakestSubject.subject)?.name}</strong>
             </div>
           )}
+          {isMock && (
+            <p className="small muted results-hero__note">
+              This is an estimate using JAMB’s published proportions. There is no negative marking. Your official
+              result from JAMB is final.
+            </p>
+          )}
           {missingCount > 0 && (
             <p className="small muted results-hero__note">
               {missingCount} question{missingCount === 1 ? ' is' : 's are'} no longer in the bank and were not scored.
@@ -117,19 +148,9 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
             By subject
           </h2>
           <ul className="stack-md list-reset">
-            {result.bySubject.map((entry: SubjectScore) => (
+            {subjectRows.map((entry) => (
               <li key={entry.subject}>
-                <div className="row-between small">
-                  <span>{getSubject(entry.subject)?.name ?? entry.subject}</span>
-                  <span className="muted">
-                    {entry.correct}/{entry.total} · {entry.percent}%
-                  </span>
-                </div>
-                <ProgressBar
-                  value={entry.percent}
-                  label={`${getSubject(entry.subject)?.name ?? entry.subject} score`}
-                  tone={entry.percent >= 60 ? 'success' : entry.percent >= 40 ? 'warning' : 'danger'}
-                />
+                <SubjectLine entry={entry} isMock={isMock} />
               </li>
             ))}
           </ul>
@@ -207,5 +228,22 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
         )}
       </section>
     </div>
+  );
+}
+
+function SubjectLine({ entry, isMock }: { entry: SubjectScore & { estimate: number }; isMock: boolean }) {
+  const name = getSubject(entry.subject)?.name ?? entry.subject;
+  const tone = entry.percent >= 60 ? 'success' : entry.percent >= 40 ? 'warning' : 'danger';
+  return (
+    <>
+      <div className="row-between small">
+        <span>{name}</span>
+        <span className="muted">
+          {entry.correct}/{entry.total} · {entry.percent}%
+          {isMock && <> · est. {Math.round(entry.estimate)}/100</>}
+        </span>
+      </div>
+      <ProgressBar value={entry.percent} label={`${name} score`} tone={tone} />
+    </>
   );
 }

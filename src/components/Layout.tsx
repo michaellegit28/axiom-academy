@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
+import { firstName, useStudentName } from '../lib/profile';
 import type { ThemePreference } from '../lib/storage';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
+import { NameDialog } from './NameDialog';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
@@ -39,9 +41,33 @@ export function ThemeSwitch() {
   );
 }
 
+function NameChip({ onOpen }: { onOpen: () => void }) {
+  const name = useStudentName();
+  return (
+    <button type="button" className="name-chip" onClick={onOpen}>
+      {name ? (
+        <>
+          <span className="avatar" aria-hidden="true">
+            {firstName(name).charAt(0).toUpperCase()}
+          </span>
+          <span className="name-chip__text">{firstName(name)}</span>
+          <span className="sr-only">. Change your name</span>
+        </>
+      ) : (
+        <>
+          <Icon name="pencil" size={15} />
+          <span className="name-chip__text">Add your name</span>
+        </>
+      )}
+    </button>
+  );
+}
+
 export function Layout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const closeName = useCallback(() => setNameOpen(false), []);
 
   // Reset scroll and close the mobile menu on every route change.
   useEffect(() => {
@@ -72,6 +98,7 @@ export function Layout() {
           </nav>
 
           <div className="site-header__actions">
+            <NameChip onOpen={() => setNameOpen(true)} />
             <ThemeSwitch />
             <button
               type="button"
@@ -91,16 +118,18 @@ export function Layout() {
         <Outlet />
       </main>
 
+      {nameOpen && <NameDialog onClose={closeName} />}
+
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <div>
             <Brand compact />
             <p className="muted small">
-              Practice for JAMB/UTME. Your progress is saved only in this browser.
+              Practice for JAMB/UTME. Your name and progress are saved only in this browser.
             </p>
           </div>
           <p className="small muted">
-            Preview build — questions shown are samples until the reviewed question bank is loaded.
+            Gen 300+ is an independent study aid and is not affiliated with JAMB. Scores are estimates.
           </p>
         </div>
       </footer>

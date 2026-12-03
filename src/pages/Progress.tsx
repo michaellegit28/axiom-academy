@@ -5,28 +5,34 @@ import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { getSubject } from '../data/subjects';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { findQuestions, summarizeHistory } from '../lib/progress';
-import { formatDuration, scoreAnswers } from '../lib/scoring';
+import { scoreAttempt, summarizeHistory } from '../lib/progress';
+import { firstName, useStudentName } from '../lib/profile';
+import { formatDuration } from '../lib/scoring';
 import { clearAttempts } from '../lib/storage';
 
 export default function Progress() {
   useDocumentTitle('Progress');
   const { attempts, refresh } = useAttempts();
+  const name = useStudentName();
   const [confirmClear, setConfirmClear] = useState(false);
 
   const summary = useMemo(() => summarizeHistory(attempts), [attempts]);
-  const recent = attempts.slice(0, 12);
+  const scored = useMemo(() => attempts.map((attempt) => ({ attempt, ...scoreAttempt(attempt) })), [attempts]);
+  const recent = scored.slice(0, 12);
+  const mockEstimates = scored.flatMap(({ jambEstimate }) => (jambEstimate === null ? [] : [jambEstimate]));
+  const bestEstimate = mockEstimates.length ? Math.max(...mockEstimates) : null;
 
+  // Mock estimates are out of 400, so they are scaled to a percentage for the trend.
   const trend = useMemo(
     () =>
-      [...attempts]
+      [...scored]
         .slice(0, 12)
         .reverse()
-        .map((attempt) => {
-          const result = scoreAnswers(findQuestions(attempt.questionIds), attempt.answers);
-          return { id: attempt.id, percent: result.percent, mode: attempt.mode };
-        }),
-    [attempts],
+        .map(({ attempt, result, jambEstimate }) => ({
+          id: attempt.id,
+          percent: jambEstimate === null ? result.percent : Math.round((jambEstimate / 400) * 100),
+        })),
+    [scored],
   );
 
   const clearAll = () => {
@@ -38,7 +44,11 @@ export default function Progress() {
   if (attempts.length === 0) {
     return (
       <div className="container stack-lg">
-        <PageHeader eyebrow="Your progress" title="Progress" description="Your scores and weak topics appear here after your first session." />
+        <PageHeader
+          eyebrow="Your progress"
+          title={name ? `${firstName(name)}’s progress` : 'Progress'}
+          description="Your scores and weak topics appear here after your first session."
+        />
         <EmptyState
           icon="chart"
           title="No sessions yet"
@@ -53,7 +63,7 @@ export default function Progress() {
     <div className="container stack-xl">
       <PageHeader
         eyebrow="Your progress"
-        title="Progress"
+        title={name ? `${firstName(name)}’s progress` : 'Progress'}
         description="Built from your own sessions. Stored only in this browser."
         actions={
           confirmClear ? (
@@ -77,7 +87,8 @@ export default function Progress() {
       <section className="kpi-grid" aria-label="Summary">
         <Kpi label="Sessions" value={String(summary.attemptCount)} />
         <Kpi label="Average score" value={`${summary.averagePercent}%`} />
-        <Kpi label="Best score" value={`${summary.bestPercent}%`} />
+        <Kpi label="Best practice score" value={`${summary.bestPercent}%`} />
+        <Kpi label="Best mock estimate" value={bestEstimate === null ? '—' : `${bestEstimate}/400`} />
         <Kpi label="Questions answered" value={String(summary.questionsAnswered)} />
         <Kpi label="Time practised" value={formatDuration(summary.totalSeconds)} />
       </section>
@@ -95,7 +106,10 @@ export default function Progress() {
               </div>
             ))}
           </div>
-          <p className="small muted">Last {trend.length} session{trend.length === 1 ? '' : 's'}, oldest to newest.</p>
+          <p className="small muted">
+            Last {trend.length} session{trend.length === 1 ? '' : 's'}, oldest to newest. Mock exams are shown as their
+            estimate out of 400.
+          </p>
         </section>
 
         <section className="card" aria-labelledby="topics-title">
@@ -152,8 +166,7 @@ export default function Progress() {
               </tr>
             </thead>
             <tbody>
-              {recent.map((attempt) => {
-                const result = scoreAnswers(findQuestions(attempt.questionIds), attempt.answers);
+              {recent.map(({ attempt, result, jambEstimate }) => {
                 return (
                   <tr key={attempt.id}>
                     <td>{new Date(attempt.finishedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</td>
@@ -164,7 +177,11 @@ export default function Progress() {
                       {attempt.subjects.map((id) => getSubject(id)?.name ?? id).join(', ')}
                     </td>
                     <td className="num">
-                      <strong>{result.percent}%</strong>
+                      {jambEstimate === null ? (
+                        <strong>{result.percent}%</strong>
+                      ) : (
+                        <strong title="Estimated JAMB score out of 400">{jambEstimate}/400</strong>
+                      )}
                     </td>
                     <td className="num">{formatDuration(attempt.durationSeconds)}</td>
                     <td>

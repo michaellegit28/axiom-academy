@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Calculator } from '../components/Calculator';
 import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
@@ -9,11 +10,11 @@ import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { createAttempt } from '../lib/attempts';
+import { firstName, useStudentName } from '../lib/profile';
 import { shuffle } from '../lib/scoring';
 import type { Question, SubjectId } from '../types';
 
-const SIZE_OPTIONS = [5, 10, 20, 'all'] as const;
-type SizeOption = (typeof SIZE_OPTIONS)[number];
+const QUICK_SIZES = [5, 10, 20, 40] as const;
 
 export default function Practice() {
   const { subjectId } = useParams();
@@ -41,6 +42,7 @@ export default function Practice() {
 function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   const navigate = useNavigate();
   const { add } = useAttempts();
+  const name = useStudentName();
   const subject = getSubject(subjectId);
 
   const topics = useMemo(
@@ -49,7 +51,8 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   );
 
   const [topic, setTopic] = useState<string>('all');
-  const [size, setSize] = useState<SizeOption>(10);
+  // Kept as text so the learner can type freely; clamped to the pool when used.
+  const [sizeText, setSizeText] = useState<string>('10');
   const [instant, setInstant] = useState(true);
 
   const [session, setSession] = useState<{
@@ -64,6 +67,9 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
     () => QUESTIONS.filter((q) => q.subject === subjectId && (topic === 'all' || q.topic === topic)),
     [subjectId, topic],
   );
+
+  const requested = Number.parseInt(sizeText, 10);
+  const size = pool.length === 0 ? 0 : Math.min(pool.length, Math.max(1, Number.isNaN(requested) ? 1 : requested));
 
   // Handlers use functional updates so they are safe to call from the keyboard
   // hook, which stays mounted for the whole component lifetime.
@@ -91,8 +97,7 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   );
 
   const start = () => {
-    const picked = shuffle(pool);
-    const questions = size === 'all' ? picked : picked.slice(0, size);
+    const questions = shuffle(pool).slice(0, size);
     setSession({
       questions,
       answers: {},
@@ -108,7 +113,11 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
         <PageHeader
           eyebrow="Practice"
           title={subject?.name ?? 'Practice'}
-          description="Set up a short session. Questions are shuffled each time you start."
+          description={
+            name
+              ? `${firstName(name)}, choose how many questions you want today. Pick any number, from one to the whole topic.`
+              : 'Choose how many questions you want. Pick any number, from one to the whole topic.'
+          }
           actions={
             <Link to="/subjects" className="btn btn--ghost btn--sm">
               <Icon name="arrow-left" size={16} /> All subjects
@@ -135,20 +144,48 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
           </fieldset>
 
           <fieldset className="field-group">
-            <legend>Number of questions</legend>
-            <div className="chip-picker">
-              {SIZE_OPTIONS.map((option) => (
+            <legend>How many questions</legend>
+            <div className="count-picker">
+              <div className="chip-picker" role="group" aria-label="Quick choices">
+                {QUICK_SIZES.filter((n) => n <= pool.length).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={size === n ? 'chip-option is-active' : 'chip-option'}
+                    aria-pressed={size === n}
+                    onClick={() => setSizeText(String(n))}
+                  >
+                    {n}
+                  </button>
+                ))}
                 <button
-                  key={String(option)}
                   type="button"
-                  className={size === option ? 'chip-option is-active' : 'chip-option'}
-                  aria-pressed={size === option}
-                  onClick={() => setSize(option)}
+                  className={size === pool.length && pool.length > 0 ? 'chip-option is-active' : 'chip-option'}
+                  aria-pressed={size === pool.length && pool.length > 0}
+                  onClick={() => setSizeText(String(pool.length))}
+                  disabled={pool.length === 0}
                 >
-                  {option === 'all' ? 'All' : option}
+                  All {pool.length}
                 </button>
-              ))}
+              </div>
+              <label className="count-input">
+                <span className="small muted">Or type any number</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={Math.max(1, pool.length)}
+                  value={sizeText}
+                  onChange={(event) => setSizeText(event.target.value)}
+                  aria-describedby="count-help"
+                />
+              </label>
             </div>
+            <p id="count-help" className="small muted">
+              {pool.length === 0
+                ? 'No questions for this topic yet.'
+                : `You will answer ${size} of the ${pool.length} question${pool.length === 1 ? '' : 's'} available.`}
+            </p>
           </fieldset>
 
           <label className="switch">
@@ -162,11 +199,15 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
 
           <div className="setup__footer">
             <p className="muted small">
-              {pool.length} question{pool.length === 1 ? '' : 's'} available
-              {pool.length === 0 ? ' for this topic.' : '.'}
+              Questions are shuffled each time you start. A calculator is available during practice.
             </p>
-            <button type="button" className="btn btn--primary btn--lg" onClick={start} disabled={pool.length === 0}>
-              <Icon name="play" size={16} /> Start practice
+            <button
+              type="button"
+              className="btn btn--primary btn--lg"
+              onClick={start}
+              disabled={pool.length === 0 || size === 0}
+            >
+              <Icon name="play" size={16} /> Start {size > 0 ? size : ''} question{size === 1 ? '' : 's'}
             </button>
           </div>
         </div>
@@ -210,6 +251,7 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
 
       {current && (
         <QuestionCard
+          key={current.id}
           question={current}
           position={index}
           total={questions.length}
@@ -236,7 +278,12 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
         )}
       </nav>
 
-      <p className="small muted">Practising {subject?.name}. Your score is saved to this browser when you finish.</p>
+      <p className="small muted">
+        {name ? `${firstName(name)}, you` : 'You'} are practising {subject?.name}. Your score is saved to this browser when
+        you finish.
+      </p>
+
+      <Calculator />
     </div>
   );
 }

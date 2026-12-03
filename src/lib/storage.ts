@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
   attempts: `${PREFIX}.attempts`,
   mockDraft: `${PREFIX}.mock-draft`,
   theme: `${PREFIX}.theme`,
+  name: `${PREFIX}.name`,
 } as const;
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -143,6 +144,20 @@ export function loadTheme(): ThemePreference {
 export function saveTheme(theme: ThemePreference): void {
   if (theme === 'system') remove(STORAGE_KEYS.theme);
   else write(STORAGE_KEYS.theme, theme);
+}
+
+/** The student's name as typed, or null when none has been saved. */
+export function readName(): string | null {
+  const raw = read(STORAGE_KEYS.name);
+  return raw && raw.trim().length > 0 ? raw : null;
+}
+
+export function writeName(name: string): void {
+  write(STORAGE_KEYS.name, name);
+}
+
+export function removeName(): void {
+  remove(STORAGE_KEYS.name);
 }
 
 /** Opaque, sortable-enough identifier for attempts. */

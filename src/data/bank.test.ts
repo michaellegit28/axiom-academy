@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { MOCK_BLUEPRINT } from './blueprint';
+import { QUESTIONS, getPassage } from './questions';
+import { SUBJECTS } from './subjects';
+import type { SubjectId } from '../types';
+
+const SUBJECT_IDS = SUBJECTS.map((s) => s.id);
+
+describe('question bank integrity', () => {
+  it('has the exact JAMB blueprint counts per subject', () => {
+    for (const id of Object.keys(MOCK_BLUEPRINT) as SubjectId[]) {
+      const count = QUESTIONS.filter((question) => question.subject === id).length;
+      expect(count, id).toBe(MOCK_BLUEPRINT[id]);
+    }
+  });
+
+  it('has unique question ids', () => {
+    const ids = QUESTIONS.map((question) => question.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('gives every question exactly four options and a valid answer index', () => {
+    for (const question of QUESTIONS) {
+      expect(question.options, question.id).toHaveLength(4);
+      expect([0, 1, 2, 3], question.id).toContain(question.answerIndex);
+      expect(new Set(question.options).size, `${question.id} has duplicate options`).toBe(4);
+    }
+  });
+
+  it('gives every question a prompt, explanation and topic', () => {
+    for (const question of QUESTIONS) {
+      expect(question.prompt.trim(), question.id).not.toBe('');
+      expect(question.explanation.trim(), question.id).not.toBe('');
+      expect(question.topic.trim(), question.id).not.toBe('');
+      expect(SUBJECT_IDS, question.id).toContain(question.subject);
+    }
+  });
+
+  it('tags every question as original', () => {
+    expect(QUESTIONS.every((question) => question.source === 'original')).toBe(true);
+  });
+
+  it('only references passages that exist', () => {
+    for (const question of QUESTIONS.filter((item) => item.passageId)) {
+      expect(getPassage(question.passageId), question.id).toBeDefined();
+    }
+  });
+
+  it('gives every English passage question a passage', () => {
+    const english = QUESTIONS.filter((question) => question.subject === 'english');
+    // Two comprehension passages (10 questions each) and one cloze passage (10 gaps).
+    const needsPassage = english.filter((question) => question.topic === 'Comprehension' || question.topic === 'Cloze');
+    expect(needsPassage.length).toBe(30);
+    expect(needsPassage.every((question) => question.passageId)).toBe(true);
+  });
+
+  it('includes diagrams for at least one question in each science subject and mathematics', () => {
+    for (const id of ['mathematics', 'physics', 'chemistry', 'biology'] as SubjectId[]) {
+      const withDiagram = QUESTIONS.filter((question) => question.subject === id && question.diagram);
+      expect(withDiagram.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('has an answer key that is not always the same letter', () => {
+    const letters = new Set(QUESTIONS.map((question) => question.answerIndex));
+    expect(letters.size).toBe(4);
+  });
+});
