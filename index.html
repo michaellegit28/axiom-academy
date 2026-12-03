@@ -1,51 +1,30 @@
----
-layout: app-shell
-title: GNOSTIRI
----
-
-<section class="hero">
-  <div class="hero-copy">
-    <p class="animate-on-scroll">Smarter learning for every stage.</p>
-    <h1 class="animate-on-scroll">Build momentum with structured study, live progress, and focused practice.</h1>
-    <p class="animate-on-scroll">GNOSTIRI brings your subjects, revision goals, and quiz performance into one calm, focused, and completely free learning experience.</p>
-
-    <div class="progress-row animate-on-scroll">
-      <div class="card progress-visual-card">
-        <span>Current completion</span>
-        <strong data-count-to="84" data-count-suffix="%">0%</strong>
-      </div>
-      <div class="card progress-visual-card">
-        <span>Quiz improvement</span>
-        <strong data-count-to="18" data-count-prefix="+">0</strong>
-      </div>
-    </div>
-  </div>
-</section>
-
-{% include ticker.html %}
-
-<section class="domain-grid stagger-list" style="margin-top: 1.5rem;">
-  <article class="domain-card card">
-    <h2>WAEC</h2>
-    <p>Target key subjects with guided lessons, checkpoints, and revision flow.</p>
-  </article>
-
-  <article class="domain-card card">
-    <h2>JAMB</h2>
-    <p>Sharpen speed, accuracy, and confidence with focused practice sessions.</p>
-  </article>
-
-  <article class="domain-card card">
-    <h2>University <span class="badge-pulse">NEW</span></h2>
-    <p>Study core courses with clean reading layouts and structured topic progression.</p>
-  </article>
-
-  <article class="domain-card card">
-    <h2>Masterclasses <span class="badge-pulse">HOT</span></h2>
-    <p>Explore deeper learning paths with guided concepts and applied examples.</p>
-  </article>
-</section>
-
-<section class="animate-on-scroll" style="margin-top: 2rem;">
-  {% include progress-charts.html %}
-</section>
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gen 300+ — JAMB/UTME practice with timed mock exams, subject drills and clear explanations." />
+    <meta name="theme-color" content="#0b1a17" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Gen 300+ · JAMB practice</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash of the wrong colours.
+      (function () {
+        try {
+          var stored = localStorage.getItem('gen300.v1.theme');
+          var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Gen 300+ needs JavaScript to run its practice tools.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

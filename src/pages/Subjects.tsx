@@ -1,0 +1,60 @@
+import { Link } from 'react-router-dom';
+import { Icon } from '../components/Icon';
+import { PageHeader } from '../components/ui';
+import { QUESTIONS } from '../data/questions';
+import { SUBJECTS } from '../data/subjects';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import type { Subject } from '../types';
+
+function topicsFor(subject: Subject): string[] {
+  return [...new Set(QUESTIONS.filter((q) => q.subject === subject.id).map((q) => q.topic))];
+}
+
+export default function Subjects() {
+  useDocumentTitle('Subjects');
+
+  return (
+    <div className="container stack-lg">
+      <PageHeader
+        eyebrow="Practice"
+        title="Choose a subject"
+        description="English is compulsory for UTME. Practise any subject on its own, or combine them in a timed mock."
+        actions={
+          <Link to="/exam" className="btn btn--ghost">
+            Build a mock exam <Icon name="arrow-right" size={16} />
+          </Link>
+        }
+      />
+
+      <div className="subject-grid">
+        {SUBJECTS.map((subject) => {
+          const count = QUESTIONS.filter((q) => q.subject === subject.id).length;
+          const topics = topicsFor(subject);
+          return (
+            <article key={subject.id} className={`card subject-card accent-${subject.accent}`}>
+              <div className="subject-card__top">
+                <span className="subject-card__dot" aria-hidden="true" />
+                {subject.compulsory && <span className="badge">Compulsory</span>}
+              </div>
+              <h2 className="subject-card__title">{subject.name}</h2>
+              <p className="muted">{subject.tagline}</p>
+              <ul className="chip-list" aria-label={`${subject.name} topics`}>
+                {topics.map((topic) => (
+                  <li key={topic} className="chip">
+                    {topic}
+                  </li>
+                ))}
+              </ul>
+              <div className="subject-card__footer">
+                <span className="small muted">{count} sample questions</span>
+                <Link to={`/practice/${subject.id}`} className="btn btn--primary btn--sm">
+                  Practise <Icon name="arrow-right" size={14} />
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
