@@ -1,3 +1,4 @@
+import { MOCK_BLUEPRINT, TOTAL_MAX_SCORE, SUBJECT_MAX_SCORE } from '../data/blueprint';
 import type { AnswerRecord, Question, SubjectId } from '../types';
 
 export interface GroupScore {
@@ -29,8 +30,8 @@ export function toPercent(correct: number, total: number): number {
 
 /**
  * Scores a set of answers against the questions they were given for.
- * Unanswered (null) and skipped questions count as incorrect, which is how
- * the real examination marks them.
+ * JAMB has no negative marking, so unanswered (null) questions simply score
+ * nothing; they are reported separately as `attempted`.
  */
 export function scoreAnswers(questions: readonly Question[], answers: readonly AnswerRecord[]): ScoreSummary {
   const selectedById = new Map<string, number | null>(answers.map((a) => [a.questionId, a.selected]));
@@ -85,6 +86,26 @@ export function scoreAnswers(questions: readonly Question[], answers: readonly A
   };
 }
 
+/**
+ * Estimated JAMB score for one subject, out of 100.
+ *
+ * JAMB does not publish its exact formula. This estimate scales the correct
+ * count to the 100-mark scale using the paper's item count: English has 60
+ * items (about 1.67 marks each), and each other subject has 40 items (2.5
+ * marks each). There is no negative marking. The official score is final.
+ */
+export function estimateSubjectScore(subject: SubjectId, correct: number): number {
+  const items = MOCK_BLUEPRINT[subject];
+  const raw = (correct * SUBJECT_MAX_SCORE) / items;
+  return Math.min(SUBJECT_MAX_SCORE, Math.max(0, raw));
+}
+
+/** Estimated total for a set of subject scores, out of 400, as a whole number. */
+export function estimateTotal(subjectScores: readonly { subject: SubjectId; correct: number }[]): number {
+  const sum = subjectScores.reduce((acc, s) => acc + estimateSubjectScore(s.subject, s.correct), 0);
+  return Math.min(TOTAL_MAX_SCORE, Math.round(sum));
+}
+
 /** Fisher–Yates shuffle that returns a new array. `rng` is injectable for tests. */
 export function shuffle<T>(items: readonly T[], rng: () => number = Math.random): T[] {
   const copy = [...items];
@@ -96,18 +117,18 @@ export function shuffle<T>(items: readonly T[], rng: () => number = Math.random)
 }
 
 /**
- * Builds a mock paper: for each chosen subject, up to `perSubject` questions
- * drawn at random, kept grouped by subject in the order requested.
+ * Builds a full-length mock paper from the JAMB blueprint. English keeps its
+ * bank order so reading passages stay together. Other subjects are shuffled.
  */
 export function buildMockPaper(
   bank: readonly Question[],
   subjects: readonly SubjectId[],
-  perSubject = 40,
   rng: () => number = Math.random,
 ): Question[] {
   return subjects.flatMap((subject) => {
     const pool = bank.filter((q) => q.subject === subject);
-    return shuffle(pool, rng).slice(0, perSubject);
+    if (subject === 'english') return pool;
+    return shuffle(pool, rng);
   });
 }
 

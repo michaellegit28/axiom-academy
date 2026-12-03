@@ -2,18 +2,25 @@ import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { EmptyState, PageHeader } from '../components/ui';
 import { Icon, type IconName } from '../components/Icon';
+import { NameForm } from '../components/NameForm';
 import { QUESTIONS } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { summarizeHistory } from '../lib/progress';
+import { firstName, timeGreeting, useStudentName } from '../lib/profile';
 import { loadMockDraft } from '../lib/storage';
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'timer',
     title: 'Exam-style mock',
-    body: 'A full timed session with a question navigator, flags and a submit review, so practice feels like the real screen.',
+    body: 'The JAMB format: 180 questions in 120 minutes, with a question navigator, flags and a submit review.',
+  },
+  {
+    icon: 'calc',
+    title: 'Calculator and diagrams',
+    body: 'A built-in scientific calculator, and diagrams drawn for each question where a picture helps.',
   },
   {
     icon: 'book',
@@ -36,6 +43,7 @@ export default function Home() {
   useDocumentTitle();
   const { attempts } = useAttempts();
   const draft = useMemo(() => loadMockDraft(), []);
+  const name = useStudentName();
   const summary = useMemo(() => summarizeHistory(attempts), [attempts]);
   // Only suggest a topic that genuinely needs work.
   const focusTopic = summary.topics.find((topic) => topic.percent < 70);
@@ -44,9 +52,11 @@ export default function Home() {
     <div className="container stack-xl">
       <section className="hero">
         <div className="hero__copy">
-          <p className="eyebrow">JAMB / UTME preparation</p>
+          <p className="eyebrow">
+            {name ? `${timeGreeting()}, ${firstName(name)}` : 'JAMB / UTME preparation'}
+          </p>
           <h1 className="hero__title">
-            Practise like exam day.
+            {name ? 'Ready for today’s practice?' : 'Practise like exam day.'}
             <span className="hero__title-accent"> Learn from every mistake.</span>
           </h1>
           <p className="hero__lead">
@@ -67,7 +77,7 @@ export default function Home() {
               <dd>{SUBJECTS.length}</dd>
             </div>
             <div>
-              <dt>Questions in preview</dt>
+              <dt>Original questions</dt>
               <dd>{QUESTIONS.length}</dd>
             </div>
             <div>
@@ -105,6 +115,19 @@ export default function Home() {
           )}
         </aside>
       </section>
+
+      {!name && (
+        <section className="card welcome" aria-labelledby="welcome-title">
+          <div className="welcome__copy">
+            <p className="eyebrow">Welcome to Gen 300+</p>
+            <h2 id="welcome-title" className="section-title">
+              What should we call you?
+            </h2>
+            <p className="muted">We will greet you by name and show it on your results. It stays on this device.</p>
+          </div>
+          <NameForm submitLabel="Continue" compact />
+        </section>
+      )}
 
       {draft && (
         <section aria-label="Resume exam">

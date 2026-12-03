@@ -1,6 +1,8 @@
 import { useId } from 'react';
+import { getPassage } from '../data/questions';
 import { getSubject } from '../data/subjects';
-import type { Question } from '../types';
+import type { Passage, Question } from '../types';
+import { Diagram } from './Diagram';
 import { Icon } from './Icon';
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -28,6 +30,7 @@ export function QuestionCard({
 }: QuestionCardProps) {
   const promptId = useId();
   const subject = getSubject(question.subject);
+  const passage = getPassage(question.passageId);
   const isCorrect = selected !== null && selected === question.answerIndex;
 
   return (
@@ -39,6 +42,10 @@ export function QuestionCard({
           Question {position + 1} of {total}
         </span>
       </header>
+
+      {passage && <PassageBlock passage={passage} />}
+
+      {question.diagram && <Diagram diagram={question.diagram} />}
 
       <p id={promptId} className="question__prompt">
         {question.prompt}
@@ -78,5 +85,23 @@ export function QuestionCard({
         </div>
       )}
     </article>
+  );
+}
+
+function PassageBlock({ passage }: { passage: Passage }) {
+  return (
+    <details className="passage" open>
+      <summary className="passage__summary">
+        <Icon name="book" size={16} />
+        <span>
+          Read the {passage.kind === 'cloze' ? 'passage and fill the gaps' : 'passage'}: <strong>{passage.title}</strong>
+        </span>
+      </summary>
+      <div className="passage__body">
+        {passage.paragraphs.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
+      </div>
+    </details>
   );
 }

@@ -27,7 +27,7 @@ describe('practice flow', () => {
   it('answers a question, reveals the explanation, and saves the attempt on finish', async () => {
     renderAt('/practice/english');
 
-    fireEvent.click(await screen.findByRole('button', { name: /start practice/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^start \d+ questions?$/i }));
     expect(await screen.findByText(/Question 1 of/i)).toBeTruthy();
 
     // In instant-feedback mode, choosing an option reveals the explanation.
@@ -51,8 +51,11 @@ describe('mock exam flow', () => {
   it('starts an exam, answers one question, submits, and records a scored result', async () => {
     renderAt('/exam');
 
-    // English is compulsory and already selected; start with the default 60-minute limit.
-    fireEvent.click(await screen.findByRole('button', { name: /start mock exam/i }));
+    // English is compulsory. The JAMB format needs exactly three electives before the exam can start.
+    fireEvent.click(await screen.findByRole('button', { name: /mathematics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /physics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /chemistry/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^start mock exam$/i }));
 
     // Exam runner is full-screen and shows the countdown timer.
     expect(await screen.findByRole('timer', { name: /time remaining/i })).toBeTruthy();
@@ -73,6 +76,49 @@ describe('mock exam flow', () => {
     expect(saved?.mode).toBe('mock');
     expect(saved?.answers.some((a) => a.selected !== null)).toBe(true);
     expect(window.localStorage.getItem(STORAGE_KEYS.mockDraft)).toBeNull();
+  });
+});
+
+describe('name entry', () => {
+  it('asks for a name on first visit and greets the student by name afterwards', async () => {
+    renderAt('/');
+    const input = await screen.findByLabelText(/your name/i);
+    fireEvent.change(input, { target: { value: 'Ada Okafor' } });
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+
+    expect(window.localStorage.getItem(STORAGE_KEYS.name)).toBe('Ada Okafor');
+    expect(await screen.findByText(/Ada/, { selector: '.hero .eyebrow' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /what should we call you/i })).toBeNull();
+  });
+
+  it('rejects an empty or invalid name with a message and saves nothing', async () => {
+    renderAt('/');
+    const input = await screen.findByLabelText(/your name/i);
+    fireEvent.change(input, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(window.localStorage.getItem(STORAGE_KEYS.name)).toBeNull();
+  });
+});
+
+describe('calculator', () => {
+  it('opens, evaluates a typed sum from the keyboard, and does not answer a question', async () => {
+    renderAt('/practice/mathematics');
+    fireEvent.click(await screen.findByRole('button', { name: /^start \d+ questions?$/i }));
+    await screen.findByText(/Question 1 of/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /^calculator$/i }));
+    const panel = await screen.findByRole('dialog', { name: /calculator/i });
+
+    fireEvent.keyDown(panel, { key: '2' });
+    fireEvent.keyDown(panel, { key: '+' });
+    fireEvent.keyDown(panel, { key: '3' });
+    fireEvent.keyDown(panel, { key: 'Enter' });
+
+    expect(panel.querySelector('.calc__result')?.textContent).toBe('5');
+    // The digits typed into the calculator must not have answered the question.
+    const selected = document.querySelectorAll('.question .option.is-selected');
+    expect(selected.length).toBe(0);
   });
 });
 

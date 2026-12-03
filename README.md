@@ -33,20 +33,26 @@ npm run preview    # serve dist/ locally
 src/
   App.tsx              routes (screens are lazy-loaded)
   main.tsx             entry point, HashRouter
-  types.ts             shared domain types (Question, Attempt, …)
+  types.ts             shared domain types (Question, Passage, Diagram, Attempt, …)
   data/
     subjects.ts        subject catalogue
-    questions.ts       question bank (currently SAMPLE content — see below)
+    blueprint.ts       JAMB paper blueprint (60 English + 40 per elective, 120 min)
+    questions.ts       assembles the bank; passage lookup
+    bank/              original questions per subject, passages, authoring helper
   lib/
-    scoring.ts         pure scoring, paper building, duration formatting
+    scoring.ts         scoring, JAMB-style estimates, paper building, durations
+    calc.ts            safe expression evaluator for the calculator (no eval)
+    geometry.ts        triangle layout for diagrams (pure, tested)
     progress.ts        history aggregation for the Progress screen
+    profile.ts         student name: validation, greeting, external store
     attempts.ts        turns a finished session into a stored attempt
     storage.ts         versioned, failure-tolerant localStorage access
   hooks/               theme, countdown clock, keyboard shortcuts, store
-  components/          layout, question card, icons, UI primitives
+  components/          layout, question card, diagram renderer, calculator,
+                       name form, icons, UI primitives
   pages/               Home, Subjects, Practice, ExamSetup, ExamRunner,
                        Results, Progress, About, NotFound
-  styles/              tokens, base, components
+  styles/              tokens, base, components, features
   test/                integration tests for the main flows
 ```
 
@@ -64,28 +70,40 @@ renamed, change `BASE_PATH` there and in `public/manifest.webmanifest` assumptio
 
 ## Questions
 
-`src/data/questions.ts` contains **sample questions only**. They exist to exercise
-the interface and are not JAMB questions. Before launch, every question needs:
+The bank in `src/data/bank/` holds **200 original questions** written for Gen 300+
+in the JAMB style: English 60, and Mathematics, Physics, Chemistry and Biology 40
+each. Every question is marked `reviewStatus: 'draft'` until a subject specialist
+has checked it. Passage questions reference a shared `passageId`, and some
+questions carry a `diagram` (an original SVG spec rendered by `components/Diagram.tsx`).
+Tests in `src/data/bank.test.ts` enforce the counts and the shape of every question.
 
-| Field        | Purpose                                                     |
-| ------------ | ----------------------------------------------------------- |
-| `id`         | Stable, unique identifier (never reused)                    |
-| `subject`    | One of the `SubjectId` values                               |
-| `topic`      | Used for topic filters and weak-topic analysis              |
-| `difficulty` | `easy`, `medium` or `hard`                                  |
-| `source`     | `original`, `past-question`, or `sample` (shown to users)   |
-| `options`    | Exactly four options                                        |
-| `answerIndex`| Zero-based index of the correct option                       |
-| `explanation`| Short reason shown after answering                          |
+To add a question, append a row using `build()` in `src/data/bank/author.ts`:
 
-Changing a question's answer or wording does not affect saved results, because
-results store the learner's selected option index. Do not reuse an `id` for a
-different question, or old attempts will be scored against the wrong answer.
+| Field          | Purpose                                                          |
+| -------------- | ---------------------------------------------------------------- |
+| `id`           | Stable, unique identifier (never reused)                         |
+| `topic`        | Used for topic filters and weak-topic analysis                   |
+| `difficulty`   | `easy`, `medium` or `hard`                                       |
+| `options`      | Exactly four options                                             |
+| `answerIndex`  | Zero-based index of the correct option                           |
+| `explanation`  | Short reason shown after answering                               |
+| `passage`/`diagram` | Optional shared passage id, or an inline diagram spec       |
+
+`source` is `original`, `past-question`, or `sample`. Changing a question's wording
+does not affect saved results, because results store the learner's selected option
+index. Do not reuse an `id` for a different question, or old attempts will be scored
+against the wrong answer.
+
+## Scoring
+
+Scores are **estimates**. JAMB does not publish its exact formula, so the app uses the
+published proportions: English correct × 100/60, other subjects correct × 100/40, out
+of 400 in total. There is no negative marking. See `src/lib/scoring.ts`.
 
 ## Privacy
 
 - No accounts, cookies or analytics are included.
-- Attempts, mock-exam drafts and the theme choice live in `localStorage` under keys
+- Your name, attempts, mock-exam drafts and the theme choice live in `localStorage` under keys
   prefixed `gen300.v1.`. Clearing site data removes them.
 - The Progress screen can delete attempts without touching other site data.
 

@@ -1,46 +1,46 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { EmptyState, PageHeader } from '../components/ui';
+import { PageHeader } from '../components/ui';
 import { QUESTIONS } from '../data/questions';
+import { COMPULSORY_SUBJECT, MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, MOCK_ELECTIVE_COUNT } from '../data/blueprint';
 import { SUBJECTS } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { firstName, useStudentName } from '../lib/profile';
 import { buildMockPaper } from '../lib/scoring';
 import { clearMockDraft, loadMockDraft, saveMockDraft, type MockDraft } from '../lib/storage';
 import type { SubjectId } from '../types';
 
-const MAX_ELECTIVES = 3;
-const DURATION_OPTIONS = [30, 60, 90, 120] as const;
-const MAX_QUESTIONS_PER_SUBJECT = 40;
-
 export default function ExamSetup() {
   useDocumentTitle('Mock exam');
   const navigate = useNavigate();
+  const name = useStudentName();
 
   const electives = useMemo(() => SUBJECTS.filter((s) => !s.compulsory), []);
   const [selected, setSelected] = useState<SubjectId[]>([]);
-  const [minutes, setMinutes] = useState<number>(60);
   const [draft, setDraft] = useState<MockDraft | null>(() => loadMockDraft());
 
   const toggle = (id: SubjectId) =>
     setSelected((prev) => {
       if (prev.includes(id)) return prev.filter((s) => s !== id);
-      if (prev.length >= MAX_ELECTIVES) return prev;
+      if (prev.length >= MOCK_ELECTIVE_COUNT) return prev;
       return [...prev, id];
     });
 
-  const subjectsForExam: SubjectId[] = ['english', ...selected];
-  const paperPreview = buildMockPaper(QUESTIONS, subjectsForExam, MAX_QUESTIONS_PER_SUBJECT, () => 0.5);
+  const ready = selected.length === MOCK_ELECTIVE_COUNT;
+  const subjectsForExam: SubjectId[] = [COMPULSORY_SUBJECT, ...selected];
+  const paperSize = subjectsForExam.reduce((sum, id) => sum + MOCK_BLUEPRINT[id], 0);
 
   const start = () => {
-    const paper = buildMockPaper(QUESTIONS, subjectsForExam, MAX_QUESTIONS_PER_SUBJECT);
+    if (!ready) return;
+    const paper = buildMockPaper(QUESTIONS, subjectsForExam);
     const next: MockDraft = {
       subjects: subjectsForExam,
       questionIds: paper.map((q) => q.id),
       answers: {},
       flagged: [],
       currentIndex: 0,
-      endsAt: Date.now() + minutes * 60_000,
+      endsAt: Date.now() + MOCK_DURATION_MINUTES * 60_000,
       startedAt: new Date().toISOString(),
     };
     saveMockDraft(next);
@@ -56,8 +56,8 @@ export default function ExamSetup() {
     <div className="container stack-lg">
       <PageHeader
         eyebrow="Mock exam"
-        title="Set up your mock exam"
-        description="English is compulsory. Add up to three electives, choose a time limit, and sit the paper in full-screen exam mode."
+        title={name ? `Ready, ${firstName(name)}?` : 'Set up your mock exam'}
+        description={`The JAMB format: English (60 questions) plus three electives (40 questions each), 180 questions in ${MOCK_DURATION_MINUTES} minutes. Choose your electives to begin.`}
       />
 
       {draft && (
@@ -89,17 +89,17 @@ export default function ExamSetup() {
             </span>
             <span>
               <strong>English Language</strong>
-              <span className="small muted block">Compulsory</span>
+              <span className="small muted block">Compulsory · {MOCK_BLUEPRINT.english} questions</span>
             </span>
           </div>
 
           <p className="small muted">
-            Choose up to {MAX_ELECTIVES} electives ({selected.length} selected).
+            Choose exactly {MOCK_ELECTIVE_COUNT} electives ({selected.length} selected).
           </p>
           <div className="subject-options" role="group" aria-label="Elective subjects">
             {electives.map((subject) => {
               const isOn = selected.includes(subject.id);
-              const disabled = !isOn && selected.length >= MAX_ELECTIVES;
+              const disabled = !isOn && selected.length >= MOCK_ELECTIVE_COUNT;
               return (
                 <button
                   key={subject.id}
@@ -114,9 +114,7 @@ export default function ExamSetup() {
                   </span>
                   <span>
                     <strong>{subject.name}</strong>
-                    <span className="small muted block">
-                      {QUESTIONS.filter((q) => q.subject === subject.id).length} questions available
-                    </span>
+                    <span className="small muted block">{MOCK_BLUEPRINT[subject.id]} questions</span>
                   </span>
                 </button>
               );
@@ -124,31 +122,14 @@ export default function ExamSetup() {
           </div>
         </section>
 
-        <section className="card" aria-labelledby="time-heading">
+        <section className="card stack-md" aria-labelledby="time-heading">
           <h2 id="time-heading" className="section-title">
-            Time limit
+            Time and paper
           </h2>
-          <div className="chip-picker" role="group" aria-label="Time limit in minutes">
-            {DURATION_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={minutes === option ? 'chip-option is-active' : 'chip-option'}
-                aria-pressed={minutes === option}
-                onClick={() => setMinutes(option)}
-              >
-                {option} min
-              </button>
-            ))}
-          </div>
-          <p className="small muted">
-            This is a practice time limit you choose. It is not an official JAMB timing.
-          </p>
-
           <div className="summary">
             <div>
               <span className="small muted">Questions</span>
-              <strong>{paperPreview.length}</strong>
+              <strong>{paperSize}</strong>
             </div>
             <div>
               <span className="small muted">Subjects</span>
@@ -156,21 +137,28 @@ export default function ExamSetup() {
             </div>
             <div>
               <span className="small muted">Time</span>
-              <strong>{minutes} min</strong>
+              <strong>{MOCK_DURATION_MINUTES} min</strong>
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn--primary btn--lg btn--block"
-            onClick={start}
-            disabled={paperPreview.length === 0}
-          >
-            <Icon name="play" size={16} /> Start mock exam
+          <p className="small muted">
+            The timer keeps running if you reload the page. The exam submits automatically when time runs out.
+          </p>
+
+          <div className="callout">
+            <Icon name="info" size={18} />
+            <span>
+              Each mark is an estimate. JAMB does not publish its exact formula, and there is no negative marking.{' '}
+              <Link to="/about" className="link-arrow">
+                How scores are estimated
+              </Link>
+            </span>
+          </div>
+
+          <button type="button" className="btn btn--primary btn--lg btn--block" onClick={start} disabled={!ready}>
+            <Icon name="play" size={16} />{' '}
+            {ready ? 'Start mock exam' : `Choose ${MOCK_ELECTIVE_COUNT - selected.length} more elective${MOCK_ELECTIVE_COUNT - selected.length === 1 ? '' : 's'}`}
           </button>
-          {paperPreview.length === 0 && (
-            <EmptyState title="No questions for this selection" description="Try different subjects." />
-          )}
         </section>
       </div>
     </div>
