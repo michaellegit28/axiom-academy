@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MOCK_BLUEPRINT } from './blueprint';
+import { PASSAGES } from './bank/passages';
 import { QUESTIONS, getPassage } from './questions';
 import { SUBJECTS } from './subjects';
 import type { SubjectId } from '../types';
@@ -58,6 +59,26 @@ describe('question bank integrity', () => {
     for (const id of ['mathematics', 'physics', 'chemistry', 'biology'] as SubjectId[]) {
       const withDiagram = QUESTIONS.filter((question) => question.subject === id && question.diagram);
       expect(withDiagram.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives every comprehension passage enough text to test close reading', () => {
+    const comprehension = PASSAGES.filter((passage) => passage.kind === 'comprehension');
+    expect(comprehension.length).toBe(2);
+    for (const passage of comprehension) {
+      const words = passage.paragraphs.join(' ').split(/\s+/).length;
+      expect(words, passage.id).toBeGreaterThanOrEqual(350);
+    }
+  });
+
+  it('keeps a JAMB-like spread of difficulty in every subject', () => {
+    for (const id of Object.keys(MOCK_BLUEPRINT) as SubjectId[]) {
+      const subject = QUESTIONS.filter((question) => question.subject === id);
+      const share = (level: string) =>
+        subject.filter((question) => question.difficulty === level).length / subject.length;
+      expect(share('easy'), `${id} easy`).toBeGreaterThanOrEqual(0.15);
+      expect(share('hard'), `${id} hard`).toBeGreaterThanOrEqual(0.1);
+      expect(share('hard'), `${id} hard`).toBeLessThanOrEqual(0.3);
     }
   });
 

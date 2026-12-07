@@ -2,40 +2,42 @@ import type { Passage } from '../../types';
 
 /**
  * Original reading passages for the Use of English section. Each is written
- * for Gen 300+; none is taken from the prescribed JAMB reading text.
+ * for Gen 300+; none is taken from the prescribed JAMB reading text. Each
+ * comprehension passage runs to roughly 400 words so that a student has to
+ * read closely, not skim, to answer its ten questions.
  */
 export const PASSAGES: readonly Passage[] = [
   {
-    id: 'pass-rain',
-    title: 'The Rain That Does Not Come',
+    id: 'pass-shade',
+    title: 'The Price of Shade',
     kind: 'comprehension',
     paragraphs: [
-      'For three seasons running, the rains that once arrived in March have come late, and sometimes not at all. Farmers on the outskirts of the city now plant cautiously, watching the sky before they commit their seed. In the city itself, the effect is quieter but no less real. Households that once relied on the municipal supply now queue at boreholes, and those who can afford it buy water by the jerrycan from vendors who have grown rich on the shortage.',
-      'Scientists attribute the change to a shift in the regional weather pattern, one that moves moisture away from the plains and towards the coast. Yet the city has also added to its own difficulty. Concrete now covers land that once soaked up rainfall, so when water does fall it rushes into drains instead of sinking into the ground to refill the aquifers beneath.',
-      'Some residents have responded with ingenuity. A secondary school has fitted guttering along its classroom blocks, feeding rainwater into tanks that supply the kitchen and the toilets. In one district, a group of women has organised a shared savings scheme to buy a storage tank for each household. Their example suggests that the crisis, though serious, need not be fatal. It requires patience, cooperation and a willingness to treat water as a shared resource rather than a commodity to be hoarded.',
-      'Whether the authorities will match this local effort with long-term investment remains uncertain. Plans for a new treatment plant have been announced twice in the past decade, and both times they stalled. Until something changes, the city’s residents will continue to do what they have always done in hard times: improvise, share and wait for the rain.',
+      'Walk through any older neighbourhood in the city and you will notice the trees first. Mango and neem trees lean over the pavements, and their shade makes a difference that is easy to overlook until it is gone. Where trees have been felled to widen a road or to make room for a shop, the afternoon heat seems to rise from the tarmac itself, and the walk to the bus stop becomes an ordeal.',
+      'Urban planners have a name for the phenomenon: the heat island effect. Buildings, roads and car parks absorb sunlight during the day and release it slowly after dark, so the centre of a city can be several degrees warmer than the countryside around it. Trees counter this in two ways. Their canopy blocks direct sunlight, and their leaves cool the air through transpiration, the same process by which evaporating sweat cools the human body.',
+      'The cost of losing trees is rarely counted in the budget of a construction project. A new road may be finished on time and within its allocated funds, yet the families who live beside it pay the difference in electricity bills, in illness during heatwaves and in hours lost waiting in the sun. Economists who have tried to measure these hidden costs suggest that they often exceed the savings made by clearing the land in the first place.',
+      'Replanting is not a simple remedy. A sapling takes many years to provide meaningful shade, and it needs water during the dry months, precisely when the city’s supply is most stretched. Several neighbourhoods have nonetheless begun to act. Residents of one street have agreed to share the watering of a row of young trees, taking turns with buckets through the dry season, and a local school has adopted the saplings along its fence and measures their growth each term.',
+      'The lesson, then, is not that trees are merely decorative. They are infrastructure, as much as drains or streetlights, and they fail slowly and quietly. A city that cuts them down in the name of progress may discover, decades later, that it has bought a faster road at the price of a cooler and healthier place to live.',
     ],
   },
   {
-    id: 'pass-ledger',
-    title: 'The Ledger on the Shelf',
+    id: 'pass-clockmender',
+    title: 'The Clockmender’s Apprentice',
     kind: 'comprehension',
     paragraphs: [
-      'In the back room of the municipal library, a wooden shelf holds forty-two ledgers, their spines cracked and their pages stained brown at the corners. Each one records, in a careful and sometimes cramped hand, the daily business of a market that no longer exists. Prices of yams, salt and cloth are noted beside the names of the traders who sold them. Here and there, a clerk has added a remark about a quarrel, a flood or a funeral.',
-      'For years the ledgers were consulted only by the occasional researcher, who had to climb the stairs, wipe the dust from a table and read by a window that let in more noise than light. Last year the library began a project to scan every page. The work is slow. Each page must be photographed, checked against the original and tagged with its date. Volunteers have discovered that the handwriting changes from one clerk to the next, and that some entries were written in a shorthand now understood by only a few elderly residents.',
-      'The librarian in charge admits that digitisation is not a perfect substitute. A scanned page cannot show the feel of paper, the smell of old ink or the small blots where a pen was set down too heavily. Yet the scans allow a student in another city to study the prices of a century ago without travelling, and they protect the originals from the handling that was slowly destroying them.',
-      'Perhaps the most surprising discovery has been how much the ledgers reveal about ordinary life. Traders recorded credit extended to neighbours, debts that were cancelled and the births of children whose names later appeared on the register of a local school. The ledgers, it turns out, were not merely accounts. They were a record of how a community kept track of itself.',
+      'When Emeka was sent to work for Mr Ogbu, the clockmender on Market Road, he expected to spend his first months sweeping. Instead, he was handed a tray of brass wheels, a pot of thin oil and a magnifying glass, and told to look. For a week he did nothing else. He studied the teeth of the wheels until they blurred, and he learnt that a clock rarely fails with a single dramatic break. It fails through a slow accumulation of dust and dryness that no one notices until the hands stop.',
+      'Mr Ogbu seldom spoke while he worked. He had a way of humming when a repair was going well and falling silent when it was not, and Emeka learnt to read these changes in the air the way a farmer reads the sky. Customers came in with clocks that had belonged to dead fathers, clocks that had been wound each night for forty years and were now running slow. Mr Ogbu treated each one as if it were a patient in a hospital, speaking softly and taking his time over it.',
+      'The apprentice’s first real task was to strip down an old alarm clock whose case had cracked. He worked for two days, lost one tiny spring and was ashamed to admit it. When he finally confessed, Mr Ogbu did not shout. He simply opened a drawer, took out a spring of exactly the same size and said that every clockmender in the city had lost one at the start. The difference, he said, was whether you admitted it before the clock suffered for it.',
+      'Over the following years Emeka became skilful, and his hands grew steady enough to set a balance wheel without trembling. Yet he came to see that skill mattered less than the patience beneath it. A rushed repair, he learnt, would often run perfectly for a week and then fail at the most inconvenient moment, which was worse than a clock that had never been touched at all.',
+      'When Mr Ogbu died, Emeka inherited the shop, the tools and a ledger listing every clock he had repaired. Customers still arrive with broken clocks, and some of them ask whether he is as good as his master. He tells them the truth: he is slower, and he is still learning. The clocks, he has found, do not care who repairs them. They care only that the work is done with attention, and that someone is willing to wait for them to begin again.',
     ],
   },
   {
-    id: 'pass-cloze-rice',
-    title: 'Patience in the Pot',
+    id: 'pass-cloze-reading',
+    title: 'Reading in a Noisy City',
     kind: 'cloze',
     paragraphs: [
-      'Learning to cook jollof rice well is less about speed than about technique. A cook who rushes the frying of the tomato paste will find the final dish tastes flat, while one who lets the paste deepen until it turns a rich red brings out a sweetness that cannot be (1) by spices alone. The rice itself demands similar care. It must absorb the stock (2) it becomes tender without turning soft, and the pot must be covered so that steam can rise and settle back over the grains. Many beginners lift the lid too often, (3) the heat escapes and the rice cooks unevenly.',
-      'Experienced cooks learn to trust their senses: the smell that signals the paste is ready, the sound of the pot when the water has gone, the feel of a grain between the fingers. These are not skills that appear in a textbook. They are acquired slowly, through repetition and through (4) mistakes. A pot that is burnt once is remembered for years, and the lesson it teaches is often more (5) than any written instruction.',
-      'Families who cook together pass these habits down without ever naming them. A grandmother may say only that the rice is “ready when it is ready”, yet her grandchild, (6) watching for long enough, learns to recognise the moment. In this way a kitchen becomes a classroom in which patience is the chief (7). Modern cooks, pressed for time, sometimes (8) the process with pressure cookers and seasoning cubes. The results can be acceptable, but they rarely (9) the depth of flavour that comes from attention.',
-      'Perhaps that is the real lesson: the best dishes are not made quickly, but made (10).',
+      'Reading has become a difficult habit to (1) in a city where every screen competes for attention. A student who once spent an hour with a novel may now find that her concentration (2) after a few minutes, as messages arrive and tabs multiply. Teachers have noticed the change, and many now (3) that pupils should be given quiet periods during the school day in which they read without interruption. Such periods are not a (4) of time. They are the foundation on which the ability to follow a complex argument is built.',
+      '(5) the habit is neglected, that ability (6) weakens, and the reader is left with only the shortest and most superficial forms of text. Parents, too, have a role to (7). A family that reads together, even briefly, shows children that books are worth (8) time. The rewards are not immediate, and they are rarely visible in examination results (9) the years have passed. Yet those who (10) the discipline often discover that it returns more than it costs.',
     ],
   },
 ];
