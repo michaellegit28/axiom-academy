@@ -90,14 +90,22 @@ describe('question bank integrity', () => {
     }
   });
 
-  it('keeps a JAMB-like spread of difficulty in every subject', () => {
+  it('keeps the bank hard: most items are hard and none are easy', () => {
     for (const id of Object.keys(MOCK_BLUEPRINT) as SubjectId[]) {
       const subject = QUESTIONS.filter((question) => question.subject === id);
       const share = (level: string) =>
         subject.filter((question) => question.difficulty === level).length / subject.length;
-      expect(share('easy'), `${id} easy`).toBeGreaterThanOrEqual(0.15);
-      expect(share('hard'), `${id} hard`).toBeGreaterThanOrEqual(0.1);
-      expect(share('hard'), `${id} hard`).toBeLessThanOrEqual(0.3);
+      expect(share('easy'), `${id} easy`).toBe(0);
+      expect(share('hard'), `${id} hard`).toBeGreaterThanOrEqual(0.6);
+    }
+  });
+
+  it('gives the cloze passage all ten numbered gaps', () => {
+    const cloze = PASSAGES.find((passage) => passage.kind === 'cloze');
+    expect(cloze).toBeDefined();
+    const text = cloze!.paragraphs.join(' ');
+    for (let gap = 1; gap <= 10; gap++) {
+      expect(text, `gap (${gap})`).toContain(`(${gap}) ___`);
     }
   });
 

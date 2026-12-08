@@ -72,7 +72,8 @@ renamed, change `BASE_PATH` there and in `public/manifest.webmanifest` assumptio
 
 The bank in `src/data/bank/` holds **200 original questions** written for Gen 300+
 in the JAMB style: English 60, and Mathematics, Physics, Chemistry and Biology 40
-each. Every question is marked `reviewStatus: 'draft'` until a subject specialist
+each. Most questions are tagged `hard`; recall items are `medium`, and none is `easy`.
+Every question is marked `reviewStatus: 'draft'` until a subject specialist
 has checked it. Passage questions reference a shared `passageId`, and some
 questions carry a `diagram` (an original SVG spec rendered by `components/Diagram.tsx`).
 Tests in `src/data/bank.test.ts` enforce the counts and the shape of every question.
