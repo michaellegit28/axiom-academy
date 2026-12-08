@@ -48,10 +48,10 @@ export default function StudyTopicPage() {
   }
 
   // Keyed by topic so moving to another topic always starts with a fresh screen.
-  return <TopicView key={`${subject.id}/${summary.slug}`} subject={subject} topic={summary.topic} />;
+  return <TopicView key={`${subject.id}/${summary.slug}`} subject={subject} topic={summary.topic} slug={summary.slug} />;
 }
 
-function TopicView({ subject, topic }: { subject: Subject; topic: string }) {
+function TopicView({ subject, topic, slug }: { subject: Subject; topic: string; slug: string }) {
   const navigate = useNavigate();
   const name = useStudentName();
   const { attempts, add } = useAttempts();
@@ -119,16 +119,16 @@ function TopicView({ subject, topic }: { subject: Subject; topic: string }) {
   return (
     <div className="container stack-lg">
       <PageHeader
-        eyebrow={subject.name}
+        eyebrow={`${subject.name} · Practice`}
         title={topic}
         description={
           name
-            ? `${firstName(name)}, study this topic one question at a time, or test yourself to see where you stand.`
-            : 'Study this topic one question at a time, or test yourself to see where you stand.'
+            ? `${firstName(name)}, answer these questions one at a time, or test yourself to see where you stand.`
+            : 'Answer these questions one at a time, or test yourself to see where you stand.'
         }
         actions={
-          <Link to={`/study?subject=${subject.id}`} className="btn btn--ghost btn--sm">
-            <Icon name="arrow-left" size={16} /> All topics
+          <Link to={`/study/${subject.id}/${slug}`} className="btn btn--ghost btn--sm">
+            <Icon name="arrow-left" size={16} /> Back to lesson
           </Link>
         }
       />

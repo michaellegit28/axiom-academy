@@ -39,6 +39,8 @@ src/
     blueprint.ts       JAMB paper blueprint (60 English + 40 per elective, 120 min)
     questions.ts       assembles the bank; passage lookup
     bank/              original questions per subject, passages, authoring helper
+    lessons/           textbook lessons per subject (key ideas, rules, pitfalls),
+                       one entry per bank topic; checked against the bank by a test
   lib/
     scoring.ts         scoring, JAMB-style estimates, paper building, durations
     calc.ts            safe expression evaluator for the calculator (no eval)
@@ -47,12 +49,15 @@ src/
     profile.ts         student name: validation, greeting, external store
     attempts.ts        turns a finished session into a stored attempt
     storage.ts         versioned, failure-tolerant localStorage access
+    examples.ts        picks the worked examples shown in each lesson
+    notes.ts           builds the offline study-note files and starts downloads
   hooks/               theme, countdown clock, keyboard shortcuts, store
-  components/          layout, question card, diagram renderer, calculator,
-                       name form, icons, UI primitives
-  pages/               Home, Subjects, Practice, Study, StudyTopic, ExamSetup, ExamRunner,
-                       Results, Progress, About, NotFound
-  styles/              tokens, base, components, features
+  components/          layout (top bar and bottom tab bar), question card, worked
+                       example, diagram renderer, calculator, name form, icons, UI primitives
+  pages/               Home, Subjects, Study, TopicLesson (lesson, then practice), StudyTopic
+                       (practice), Practice, ExamSetup, ExamRunner, Results, Progress,
+                       Downloads, About, NotFound
+  styles/              tokens, base, components, features, shell (app shell and lessons)
   test/                integration tests for the main flows
 ```
 

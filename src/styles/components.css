@@ -1,67 +1,5 @@
 /* Shared components and screens. */
 
-/* ---------- Header & navigation ---------- */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
-  backdrop-filter: saturate(160%) blur(12px);
-  border-bottom: 1px solid var(--border);
-}
-
-.site-header__inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--s-6);
-  height: var(--header-h);
-}
-
-.site-nav {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-}
-
-.site-nav__list {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-nav__link {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-pill);
-  color: var(--text-2);
-  font-size: var(--text-sm);
-  font-weight: 550;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-
-.site-nav__link:hover {
-  background: var(--surface-2);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-nav__link.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.site-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-
 .theme-switch {
   display: inline-flex;
   padding: 3px;
@@ -97,9 +35,6 @@
   color: var(--text);
 }
 
-.menu-toggle {
-  display: none;
-}
 
 /* ---------- Brand ---------- */
 .brand {
@@ -142,25 +77,6 @@
   font-weight: 600;
   color: var(--muted);
   letter-spacing: 0.02em;
-}
-
-/* ---------- Footer ---------- */
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding-block: var(--s-8);
-}
-
-.site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-6);
-}
-
-.site-footer__inner p {
-  margin-top: var(--s-3);
-  max-width: 46ch;
 }
 
 /* ---------- Buttons ---------- */
@@ -1563,37 +1479,10 @@
 }
 
 @media (max-width: 920px) {
-  .menu-toggle {
-    display: inline-grid;
-  }
 
-  .site-nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    justify-content: stretch;
-    display: none;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow-md);
-  }
 
-  .site-nav.is-open {
-    display: flex;
-  }
 
-  .site-nav__list {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    padding: var(--s-3) var(--s-5) var(--s-5);
-  }
 
-  .site-nav__link {
-    padding: var(--s-3) var(--s-4);
-    font-size: var(--text-base);
-  }
 
   .hero,
   .exam-setup,
@@ -1630,9 +1519,6 @@
     padding-block: var(--s-6);
   }
 
-  .theme-switch {
-    display: none;
-  }
 
   .feature-grid {
     grid-template-columns: 1fr;

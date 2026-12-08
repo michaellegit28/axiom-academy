@@ -85,6 +85,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
     </>
   ),
+  download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
   spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
 };
 
@@ -112,7 +113,8 @@ export type IconName =
   | 'calc'
   | 'pencil'
   | 'grid'
-  | 'spark';
+  | 'spark'
+  | 'download';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;

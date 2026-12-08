@@ -2,45 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { firstName, useStudentName } from '../lib/profile';
-import type { ThemePreference } from '../lib/storage';
 import { Brand } from './Brand';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { NameDialog } from './NameDialog';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/subjects', label: 'Subjects' },
-  { to: '/study', label: 'Study' },
-  { to: '/exam', label: 'Mock exam' },
-  { to: '/progress', label: 'Progress' },
-  { to: '/about', label: 'About' },
-] as const;
-
-const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+/** The five destinations of the bottom bar, in the order a student uses them. */
+const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/', label: 'Home', icon: 'home', end: true },
+  { to: '/study', label: 'Study', icon: 'book' },
+  { to: '/exam', label: 'Mock', icon: 'timer' },
+  { to: '/progress', label: 'Progress', icon: 'chart' },
+  { to: '/downloads', label: 'Downloads', icon: 'download' },
 ];
-
-export function ThemeSwitch() {
-  const { preference, choose } = useTheme();
-  return (
-    <div className="theme-switch" role="radiogroup" aria-label="Colour theme">
-      {THEME_OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={preference === option.value}
-          className={preference === option.value ? 'theme-switch__btn is-active' : 'theme-switch__btn'}
-          onClick={() => choose(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function NameChip({ onOpen }: { onOpen: () => void }) {
   const name = useStudentName();
@@ -64,16 +37,31 @@ function NameChip({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+/** One-tap light/dark toggle for the top bar. The full three-way choice is on About. */
+function ThemeToggle() {
+  const { resolved, choose } = useTheme();
+  const dark = resolved === 'dark';
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      onClick={() => choose(dark ? 'light' : 'dark')}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={dark ? 'Light theme' : 'Dark theme'}
+    >
+      <Icon name={dark ? 'sun' : 'moon'} size={18} />
+    </button>
+  );
+}
+
 export function Layout() {
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const closeName = useCallback(() => setNameOpen(false), []);
 
-  // Reset scroll and close the mobile menu on every route change.
+  // Reset scroll on every route change, as an app screen does.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
-    setMenuOpen(false);
   }, [location.pathname]);
 
   return (
@@ -82,58 +70,40 @@ export function Layout() {
         Skip to content
       </a>
 
-      <header className="site-header">
-        <div className="container site-header__inner">
-          <Brand />
-
-          <nav id="primary-menu" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary">
-            <ul className="site-nav__list">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.to}>
-                  <NavLink to={item.to} end={item.to === '/'} className="site-nav__link">
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="site-header__actions">
+      <header className="topbar">
+        <div className="topbar__inner">
+          <Brand compact />
+          <div className="topbar__actions">
             <NameChip onOpen={() => setNameOpen(true)} />
-            <ThemeSwitch />
-            <button
-              type="button"
-              className="icon-button menu-toggle"
-              aria-expanded={menuOpen}
-              aria-controls="primary-menu"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <Icon name={menuOpen ? 'x' : 'menu'} />
-              <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
-            </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       <main id="main" className="site-main" tabIndex={-1}>
         <Outlet />
+        <p className="app-note small muted">
+          Gen 300+ is an independent study aid, not affiliated with JAMB. Your name and progress stay in this browser.{' '}
+          <NavLink to="/about">About and privacy</NavLink>
+        </p>
       </main>
 
-      {nameOpen && <NameDialog onClose={closeName} />}
+      <nav className="tabbar" aria-label="Main">
+        <ul className="tabbar__list">
+          {TABS.map((tab) => (
+            <li key={tab.to}>
+              <NavLink to={tab.to} end={tab.end} className="tabbar__link">
+                <span className="tabbar__icon" aria-hidden="true">
+                  <Icon name={tab.icon} size={22} />
+                </span>
+                <span className="tabbar__label">{tab.label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-      <footer className="site-footer">
-        <div className="container site-footer__inner">
-          <div>
-            <Brand compact />
-            <p className="muted small">
-              Practice for JAMB/UTME. Your name and progress are saved only in this browser.
-            </p>
-          </div>
-          <p className="small muted">
-            Gen 300+ is an independent study aid and is not affiliated with JAMB. Scores are estimates.
-          </p>
-        </div>
-      </footer>
+      {nameOpen && <NameDialog onClose={closeName} />}
     </div>
   );
 }
