@@ -220,12 +220,38 @@ describe('topic study flow', () => {
       return found as HTMLAnchorElement;
     });
     fireEvent.click(link);
+    // The lesson comes first: the topic opens on its teaching, not on questions.
+    expect(await screen.findByRole('heading', { level: 1, name: topic })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Key ideas' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Worked examples' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Learn' })).toBeNull();
+  });
+
+  it('moves from the lesson to practice only when the student asks for it', async () => {
+    renderAt(`/study/english/${slug}`);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Rules to remember' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Learn' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: /practise this topic/i }));
     expect(await screen.findByRole('radio', { name: 'Learn' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1, name: topic })).toBeTruthy();
+  });
+
+  it('shows the working for a worked example only when asked', async () => {
+    renderAt(`/study/english/${slug}`);
+    const reveal = (await screen.findAllByRole('button', { name: 'Show the working' }))[0] as HTMLButtonElement;
+    expect(document.querySelector('.example__working')).toBeNull();
+    fireEvent.click(reveal);
+    expect(document.querySelector('.example__working')).not.toBeNull();
+    expect(document.querySelector('.example__option.is-answer')).not.toBeNull();
+  });
+
+  it('offers a lesson download from the lesson page', async () => {
+    renderAt(`/study/english/${slug}`);
+    expect(await screen.findByRole('button', { name: /download lesson/i })).toBeTruthy();
   });
 
   it('learns a topic with the answer shown after each question, and saves a topic study session', async () => {
-    renderAt(`/study/english/${slug}`);
+    renderAt(`/study/english/${slug}/practise`);
 
     fireEvent.click(await screen.findByRole('button', { name: /start learning/i }));
     expect(await screen.findByText(/Question 1 of/i)).toBeTruthy();
@@ -246,7 +272,7 @@ describe('topic study flow', () => {
   });
 
   it('tests a topic with answers hidden until the end, and saves a topic test', async () => {
-    renderAt(`/study/english/${slug}`);
+    renderAt(`/study/english/${slug}/practise`);
 
     fireEvent.click(await screen.findByRole('radio', { name: 'Test yourself' }));
     fireEvent.click(screen.getByRole('button', { name: /start test/i }));
@@ -269,7 +295,21 @@ describe('topic study flow', () => {
 
   it('shows a friendly message for a topic that does not exist', async () => {
     renderAt('/study/english/no-such-topic');
-    expect(await screen.findByText(/could not find that topic/i)).toBeTruthy();
+    expect(await screen.findByText(/could not find that (topic|lesson)/i)).toBeTruthy();
+  });
+
+  it('keeps the bottom tab bar on every main screen', async () => {
+    renderAt('/');
+    const tabs = await screen.findByRole('navigation', { name: 'Main' });
+    for (const label of ['Home', 'Study', 'Mock', 'Progress', 'Downloads']) {
+      expect(within(tabs).getByRole('link', { name: label })).toBeTruthy();
+    }
+  });
+
+  it('offers study notes on the Downloads page', async () => {
+    renderAt('/downloads');
+    const buttons = await screen.findAllByRole('button', { name: /download/i });
+    expect(buttons.length).toBe(5);
   });
 
   it('links subject topics to their study pages from Subjects', async () => {

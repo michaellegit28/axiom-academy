@@ -1,4 +1,5 @@
 import { Icon } from '../components/Icon';
+import { ThemeSwitch } from '../components/ThemeSwitch';
 import { PageHeader } from '../components/ui';
 import { MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, SUBJECT_MAX_SCORE, TOTAL_MAX_SCORE } from '../data/blueprint';
 import { QUESTIONS } from '../data/questions';
@@ -6,8 +7,8 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const STEPS = [
   {
-    title: 'Practise by subject',
-    body: 'Pick a subject and topic, choose any number of questions, and get an explanation after each answer.',
+    title: 'Learn, then practise',
+    body: 'Read a topic lesson with its rules and worked examples, solve the problems yourself, then test what you have learnt.',
   },
   {
     title: 'Sit a full mock exam',
@@ -30,6 +31,14 @@ export default function About() {
         title="Practice that tells you what to fix"
         description="Gen 300+ helps JAMB candidates practise under realistic conditions, understand every answer and see where to focus."
       />
+
+      <section className="card stack-sm" aria-labelledby="appearance-title">
+        <h2 id="appearance-title" className="section-title">
+          Appearance
+        </h2>
+        <p className="small muted">Choose light or dark, or match your device.</p>
+        <ThemeSwitch />
+      </section>
 
       <section className="stack-md" aria-labelledby="how-title">
         <h2 id="how-title" className="section-title">
