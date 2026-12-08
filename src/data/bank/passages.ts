@@ -2,40 +2,48 @@ import type { Passage } from '../../types';
 
 /**
  * Original reading passages for the Use of English section. Each is written
- * for Gen 300+; none is taken from the prescribed JAMB reading text.
+ * for Gen 300+ at about 200 words, the length JAMB uses. None is taken from
+ * the prescribed JAMB reading text.
  */
 export const PASSAGES: readonly Passage[] = [
   {
-    id: 'pass-rain',
-    title: 'The Rain That Does Not Come',
-    kind: 'comprehension',
+    id: "pass-learning",
+    title: "Learning From Mistakes",
+    kind: "comprehension",
     paragraphs: [
-      'For three seasons running, the rains that once arrived in March have come late, and sometimes not at all. Farmers on the outskirts of the city now plant cautiously, watching the sky before they commit their seed. In the city itself, the effect is quieter but no less real. Households that once relied on the municipal supply now queue at boreholes, and those who can afford it buy water by the jerrycan from vendors who have grown rich on the shortage.',
-      'Scientists attribute the change to a shift in the regional weather pattern, one that moves moisture away from the plains and towards the coast. Yet the city has also added to its own difficulty. Concrete now covers land that once soaked up rainfall, so when water does fall it rushes into drains instead of sinking into the ground to refill the aquifers beneath.',
-      'Some residents have responded with ingenuity. A secondary school has fitted guttering along its classroom blocks, feeding rainwater into tanks that supply the kitchen and the toilets. In one district, a group of women has organised a shared savings scheme to buy a storage tank for each household. Their example suggests that the crisis, though serious, need not be fatal. It requires patience, cooperation and a willingness to treat water as a shared resource rather than a commodity to be hoarded.',
-      'Whether the authorities will match this local effort with long-term investment remains uncertain. Plans for a new treatment plant have been announced twice in the past decade, and both times they stalled. Until something changes, the city’s residents will continue to do what they have always done in hard times: improvise, share and wait for the rain.',
+      "Most students are taught to fear failure. A wrong answer in class is often met with silence, and a poor test result is treated as a final verdict rather than a signal. Yet the people who achieve most in any field are rarely those who never fail. They are those who fail often and learn quickly from it.",
+      "Consider a young tailor who sews a sleeve on backwards. If she hides the error, she loses the lesson along with the money. If she examines the mistake, she learns how the pattern should be read, and she is unlikely to repeat it. The same principle applies to a student who gets a mathematics problem wrong: the error shows exactly which step needs attention.",
+      "Learning from failure is not automatic, however. It requires honesty about what went wrong, and that is uncomfortable. Many students prefer to blame the examiner, the teacher or bad luck. Others become so anxious about making errors that they avoid difficult questions altogether, which guarantees that they never improve.",
+      "Teachers can help by treating errors as information. When a teacher asks a student to explain how an answer was reached, the mistake becomes a conversation rather than a punishment. Over time, the student learns that a wrong answer is not the end of the matter but the beginning of a better one.",
     ],
   },
   {
-    id: 'pass-ledger',
-    title: 'The Ledger on the Shelf',
-    kind: 'comprehension',
+    id: "pass-power",
+    title: "Power and the Small Trader",
+    kind: "comprehension",
     paragraphs: [
-      'In the back room of the municipal library, a wooden shelf holds forty-two ledgers, their spines cracked and their pages stained brown at the corners. Each one records, in a careful and sometimes cramped hand, the daily business of a market that no longer exists. Prices of yams, salt and cloth are noted beside the names of the traders who sold them. Here and there, a clerk has added a remark about a quarrel, a flood or a funeral.',
-      'For years the ledgers were consulted only by the occasional researcher, who had to climb the stairs, wipe the dust from a table and read by a window that let in more noise than light. Last year the library began a project to scan every page. The work is slow. Each page must be photographed, checked against the original and tagged with its date. Volunteers have discovered that the handwriting changes from one clerk to the next, and that some entries were written in a shorthand now understood by only a few elderly residents.',
-      'The librarian in charge admits that digitisation is not a perfect substitute. A scanned page cannot show the feel of paper, the smell of old ink or the small blots where a pen was set down too heavily. Yet the scans allow a student in another city to study the prices of a century ago without travelling, and they protect the originals from the handling that was slowly destroying them.',
-      'Perhaps the most surprising discovery has been how much the ledgers reveal about ordinary life. Traders recorded credit extended to neighbours, debts that were cancelled and the births of children whose names later appeared on the register of a local school. The ledgers, it turns out, were not merely accounts. They were a record of how a community kept track of itself.',
+      "In many Nigerian towns, a small trader’s day is measured by the hours of electricity. A tailor who cannot run her sewing machine loses orders, and a provision seller whose freezer thaws loses stock. Because the national grid is unreliable, many traders depend on petrol generators, whose fuel is costly and whose noise disturbs their neighbours.",
+      "The cost of these generators is not always visible. A trader who spends much of her earnings on fuel has less to reinvest in stock or equipment, so her business grows slowly, or not at all. Some traders have therefore turned to solar panels, which cost far more at first but save money over time.",
+      "Solar power has its own difficulties. Panels require a sum that many small traders cannot borrow, and banks often ask for collateral that they do not have. Where cooperatives have pooled savings to buy shared panels, the results have been encouraging, though the arrangement depends on members trusting one another.",
+      "The lesson is that reliable power is not a luxury for large firms alone. It is a condition for the small trader’s growth, and until it is secured, many entrepreneurs will remain caught between high costs and uncertain profits.",
     ],
   },
   {
-    id: 'pass-cloze-rice',
-    title: 'Patience in the Pot',
-    kind: 'cloze',
+    id: "pass-sleep",
+    title: "Sleep and Revision",
+    kind: "cloze",
     paragraphs: [
-      'Learning to cook jollof rice well is less about speed than about technique. A cook who rushes the frying of the tomato paste will find the final dish tastes flat, while one who lets the paste deepen until it turns a rich red brings out a sweetness that cannot be (1) by spices alone. The rice itself demands similar care. It must absorb the stock (2) it becomes tender without turning soft, and the pot must be covered so that steam can rise and settle back over the grains. Many beginners lift the lid too often, (3) the heat escapes and the rice cooks unevenly.',
-      'Experienced cooks learn to trust their senses: the smell that signals the paste is ready, the sound of the pot when the water has gone, the feel of a grain between the fingers. These are not skills that appear in a textbook. They are acquired slowly, through repetition and through (4) mistakes. A pot that is burnt once is remembered for years, and the lesson it teaches is often more (5) than any written instruction.',
-      'Families who cook together pass these habits down without ever naming them. A grandmother may say only that the rice is “ready when it is ready”, yet her grandchild, (6) watching for long enough, learns to recognise the moment. In this way a kitchen becomes a classroom in which patience is the chief (7). Modern cooks, pressed for time, sometimes (8) the process with pressure cookers and seasoning cubes. The results can be acceptable, but they rarely (9) the depth of flavour that comes from attention.',
-      'Perhaps that is the real lesson: the best dishes are not made quickly, but made (10).',
+      "Many students believe that the best way to prepare for an examination is to study late into the night. Yet research on sleep (1) ___ that the brain consolidates what it has learnt while a person rests. A student who (2) ___ sleep in order to read another chapter may therefore remember less the next morning than a classmate who went to bed early. This habit is not (3) ___ to a few careless students; it is common among those who (4) ___ their revision until the final week. Such students tend to cram, and cramming (5) ___ knowledge that fades quickly.",
+      "A better arrangement is to spread study across several weeks, with short sessions (6) ___ by regular rest. Teachers often advise students to review each topic within a day of learning it, because memory (7) ___ most strongly when it is revisited. Breaks are also important. A student who studies for an hour and then (8) ___ for ten minutes often understands more than one who studies without stopping. Nutrition and exercise (9) ___ a part in this. Finally, students should remember that preparation is not measured by hours alone. A well-rested mind, (10) ___ with sensible planning, will usually outperform an exhausted one.",
+    ],
+  },
+  {
+    id: "pass-letter",
+    title: "The Letter in the Tin",
+    kind: "comprehension",
+    paragraphs: [
+      "Mama had kept the letter in a biscuit tin under her bed for eleven years. When Ngozi finally found it, the envelope had turned yellow at the edges and the stamp had come loose. She sat on the floor to read it. The chair stood too close to the window, and the afternoon sun made the paper hard to see. The letter was short. Her uncle wrote that the family plot had been sold, that the old house had been pulled down, and that he was sorry he had not written sooner. He did not say why he had waited.",
+      "Ngozi read it twice, then folded it along its old creases and held it against her chest. Across the room, the wall clock ticked on, as it had done every afternoon of her childhood. She had always assumed that the past was shut away, like the tin under the bed. Now she understood that some things are only waiting to be opened.",
     ],
   },
 ];
