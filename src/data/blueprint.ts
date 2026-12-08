@@ -12,6 +12,13 @@ export const MOCK_BLUEPRINT: Readonly<Record<SubjectId, number>> = {
   biology: 40,
 };
 
+/**
+ * Version of the question bank. Bump it whenever questions are rebuilt, so that
+ * sessions saved against an older bank are not scored or reviewed against the
+ * new one. Question IDs are reused across rebuilds, so the ID alone is not enough.
+ */
+export const BANK_VERSION = 'bank-2026-12-hard';
+
 export const MOCK_DURATION_MINUTES = 120;
 export const MOCK_ELECTIVE_COUNT = 3;
 export const COMPULSORY_SUBJECT: SubjectId = 'english';

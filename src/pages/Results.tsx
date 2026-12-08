@@ -5,7 +5,7 @@ import { QuestionCard } from '../components/QuestionCard';
 import { EmptyState, PageHeader, ProgressBar, ScoreRing } from '../components/ui';
 import { getSubject } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { findQuestions } from '../lib/progress';
+import { findQuestions, isCurrentAttempt } from '../lib/progress';
 import { firstName, useStudentName } from '../lib/profile';
 import { estimateSubjectScore, estimateTotal, formatDuration, scoreAnswers, type SubjectScore } from '../lib/scoring';
 import { getAttempt } from '../lib/storage';
@@ -25,6 +25,19 @@ export default function Results() {
           icon="alert"
           title="This result is not available"
           description="It may have been cleared from this browser, or the link is incorrect."
+          action={{ label: 'Start a new session', to: '/subjects' }}
+        />
+      </div>
+    );
+  }
+
+  if (!isCurrentAttempt(attempt)) {
+    return (
+      <div className="container">
+        <EmptyState
+          icon="alert"
+          title="This session used earlier questions"
+          description="The question bank has been rebuilt since this session, so its answers can no longer be reviewed accurately."
           action={{ label: 'Start a new session', to: '/subjects' }}
         />
       </div>
