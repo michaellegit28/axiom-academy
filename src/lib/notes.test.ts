@@ -51,6 +51,8 @@ describe('notes documents', () => {
   it('builds a complete single-topic page with workings and an answer', () => {
     const html = lessonDocument(subject, notes);
     expect(html.startsWith('<!doctype html>')).toBe(true);
+    expect(html).toContain('<h2>How to solve it</h2>');
+    expect(html).toContain('The idea in plain words');
     expect(html).toContain('<h2>Rules to remember</h2>');
     expect(html).toContain('Worked example 1');
     expect(html).toContain('Answer: ');

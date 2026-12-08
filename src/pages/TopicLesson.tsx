@@ -95,6 +95,9 @@ function LessonView({ subject, topicSlug, topic }: { subject: Subject; topicSlug
               <a href="#ideas">Key ideas</a>
             </li>
             <li>
+              <a href="#method">How to solve it</a>
+            </li>
+            <li>
               <a href="#rules">Rules to remember</a>
             </li>
             <li>
@@ -110,11 +113,25 @@ function LessonView({ subject, topicSlug, topic }: { subject: Subject; topicSlug
         </nav>
 
         <div className="lesson-body">
+          <aside className="lesson-plain" aria-label="The idea in plain words">
+            <p className="lesson-plain__label">The idea in plain words</p>
+            <p>{lesson.intuition}</p>
+          </aside>
+
           <section id="ideas" className="lesson-section">
             <h2>Key ideas</h2>
             {lesson.concepts.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
+          </section>
+
+          <section id="method" className="lesson-section">
+            <h2>How to solve it</h2>
+            <ol className="method-list">
+              {lesson.method.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
           </section>
 
           <section id="rules" className="lesson-section">
