@@ -1,50 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { BANK_VERSION, ENGLISH_SET_COUNT, ENGLISH_SET_SIZE, MOCK_BLUEPRINT } from './blueprint';
-import { PASSAGES, SET_1_PASSAGES } from './bank/passages';
-import { ENGLISH_SET2_PASSAGES } from './bank/english-set2';
-import { ENGLISH_SET3_PASSAGES } from './bank/english-set3';
-import { ENGLISH_SET4_PASSAGES } from './bank/english-set4';
-import { ENGLISH_SET5_PASSAGES } from './bank/english-set5';
-import { QUESTIONS, englishSetQuestions, getPassage } from './questions';
+import { BANK_VERSION, GEN_MOCK_COUNT, MOCK_BLUEPRINT } from './blueprint';
+import { MOCK_1_PASSAGES, PASSAGES } from './bank/passages';
+import { ENGLISH_MOCK2_PASSAGES } from './bank/english-mock2';
+import { ENGLISH_MOCK3_PASSAGES } from './bank/english-mock3';
+import { ENGLISH_MOCK4_PASSAGES } from './bank/english-mock4';
+import { ENGLISH_MOCK5_PASSAGES } from './bank/english-mock5';
+import { QUESTIONS, getPassage, mockOf, mockQuestions } from './questions';
 import { SUBJECTS } from './subjects';
 import type { SubjectId } from '../types';
 
 const SUBJECT_IDS = SUBJECTS.map((s) => s.id);
+const MOCK_NUMBERS = Array.from({ length: GEN_MOCK_COUNT }, (_, index) => index + 1);
+
+const PASSAGES_BY_MOCK: Record<number, readonly { id: string }[]> = {
+  1: MOCK_1_PASSAGES,
+  2: ENGLISH_MOCK2_PASSAGES,
+  3: ENGLISH_MOCK3_PASSAGES,
+  4: ENGLISH_MOCK4_PASSAGES,
+  5: ENGLISH_MOCK5_PASSAGES,
+};
 
 describe('question bank integrity', () => {
-  it('has the exact JAMB blueprint counts per subject', () => {
+  it('has the JAMB blueprint count in every Gen Mock of every subject', () => {
     for (const id of Object.keys(MOCK_BLUEPRINT) as SubjectId[]) {
-      if (id === 'english') continue; // English is five sets of 60, checked below.
-      const count = QUESTIONS.filter((question) => question.subject === id).length;
-      expect(count, id).toBe(MOCK_BLUEPRINT[id]);
+      for (const mock of MOCK_NUMBERS) {
+        const count = mockQuestions(id, mock).length;
+        expect(count, `${id} Gen Mock ${mock}`).toBe(MOCK_BLUEPRINT[id]);
+      }
     }
   });
 
-  it('publishes English as five full sets of 60 questions', () => {
-    expect(ENGLISH_SET_COUNT).toBe(5);
-    expect(ENGLISH_SET_SIZE).toBe(MOCK_BLUEPRINT.english);
-    const english = QUESTIONS.filter((question) => question.subject === 'english');
-    expect(english).toHaveLength(ENGLISH_SET_COUNT * ENGLISH_SET_SIZE);
-    for (let set = 1; set <= ENGLISH_SET_COUNT; set++) {
-      expect(englishSetQuestions(set), `set ${set}`).toHaveLength(ENGLISH_SET_SIZE);
+  it('publishes five Gen Mocks for every subject', () => {
+    expect(GEN_MOCK_COUNT).toBe(5);
+    for (const id of SUBJECT_IDS) {
+      const mocks = new Set(QUESTIONS.filter((question) => question.subject === id).map(mockOf));
+      expect([...mocks].sort(), id).toEqual(MOCK_NUMBERS);
     }
   });
 
-  it('gives every English question a set number from 1 to 5', () => {
-    const english = QUESTIONS.filter((question) => question.subject === 'english');
-    for (const question of english) {
-      expect([1, 2, 3, 4, 5], question.id).toContain(question.set);
+  it('gives every question a Gen Mock number from 1 to 5', () => {
+    for (const question of QUESTIONS) {
+      expect(MOCK_NUMBERS, question.id).toContain(mockOf(question));
     }
   });
 
-  it('gives every non-English question no set number', () => {
-    for (const question of QUESTIONS.filter((item) => item.subject !== 'english')) {
-      expect(question.set, question.id).toBeUndefined();
-    }
-  });
-
-  it('changes the bank version whenever the English sets are rebuilt', () => {
-    expect(BANK_VERSION).toBe('bank-2026-12-english-sets');
+  it('changes the bank version whenever the Gen Mocks are rebuilt', () => {
+    expect(BANK_VERSION).toBe('bank-2026-12-gen-mocks');
   });
 
   it('has unique question ids', () => {
@@ -79,66 +80,56 @@ describe('question bank integrity', () => {
     }
   });
 
-  it('gives every English passage question a passage, in every set', () => {
+  it('gives every English passage question a passage, in every Gen Mock', () => {
     // Section A: comprehension (5), summary (5), cloze (10) and reading text (5).
     const passageTopics = ['Comprehension', 'Summary', 'Cloze', 'Reading text'];
-    for (let set = 1; set <= ENGLISH_SET_COUNT; set++) {
-      const needsPassage = englishSetQuestions(set).filter((question) => passageTopics.includes(question.topic));
-      expect(needsPassage.length, `set ${set}`).toBe(25);
-      expect(needsPassage.every((question) => question.passageId), `set ${set}`).toBe(true);
+    for (const mock of MOCK_NUMBERS) {
+      const needsPassage = mockQuestions('english', mock).filter((question) => passageTopics.includes(question.topic));
+      expect(needsPassage.length, `Gen Mock ${mock}`).toBe(25);
+      expect(needsPassage.every((question) => question.passageId), `Gen Mock ${mock}`).toBe(true);
     }
   });
 
-  it('follows the JAMB English blueprint section by section, in every set', () => {
-    for (let set = 1; set <= ENGLISH_SET_COUNT; set++) {
-      const english = englishSetQuestions(set);
+  it('follows the JAMB English blueprint section by section, in every Gen Mock', () => {
+    for (const mock of MOCK_NUMBERS) {
+      const english = mockQuestions('english', mock);
       const count = (topic: string) => english.filter((question) => question.topic === topic).length;
       // Section A: Comprehension and Summary (25)
-      expect(count('Comprehension'), `set ${set} comprehension`).toBe(5);
-      expect(count('Summary'), `set ${set} summary`).toBe(5);
-      expect(count('Cloze'), `set ${set} cloze`).toBe(10);
-      expect(count('Reading text'), `set ${set} reading`).toBe(5);
+      expect(count('Comprehension'), `Gen Mock ${mock} comprehension`).toBe(5);
+      expect(count('Summary'), `Gen Mock ${mock} summary`).toBe(5);
+      expect(count('Cloze'), `Gen Mock ${mock} cloze`).toBe(10);
+      expect(count('Reading text'), `Gen Mock ${mock} reading`).toBe(5);
       // Section B: Lexis and Structure (25)
-      expect(count('Sentence interpretation'), `set ${set} interpretation`).toBe(5);
-      expect(count('Antonyms'), `set ${set} antonyms`).toBe(5);
-      expect(count('Synonyms'), `set ${set} synonyms`).toBe(5);
-      expect(count('Basic grammar'), `set ${set} grammar`).toBe(10);
+      expect(count('Sentence interpretation'), `Gen Mock ${mock} interpretation`).toBe(5);
+      expect(count('Antonyms'), `Gen Mock ${mock} antonyms`).toBe(5);
+      expect(count('Synonyms'), `Gen Mock ${mock} synonyms`).toBe(5);
+      expect(count('Basic grammar'), `Gen Mock ${mock} grammar`).toBe(10);
       // Section C: Oral Forms (10)
       const oral = ['Vowels', 'Consonants', 'Rhymes and homophones', 'Word stress', 'Emphatic stress'];
-      for (const topic of oral) expect(count(topic), `set ${set} ${topic}`).toBe(2);
-      expect(english, `set ${set}`).toHaveLength(ENGLISH_SET_SIZE);
+      for (const topic of oral) expect(count(topic), `Gen Mock ${mock} ${topic}`).toBe(2);
+      expect(english, `Gen Mock ${mock}`).toHaveLength(MOCK_BLUEPRINT.english);
     }
   });
 
-  it('keeps each English passage inside the set that uses it', () => {
-    const passagesBySet: Record<number, readonly { id: string }[]> = {
-      1: SET_1_PASSAGES,
-      2: ENGLISH_SET2_PASSAGES,
-      3: ENGLISH_SET3_PASSAGES,
-      4: ENGLISH_SET4_PASSAGES,
-      5: ENGLISH_SET5_PASSAGES,
-    };
-    for (let set = 1; set <= ENGLISH_SET_COUNT; set++) {
-      const own = new Set(passagesBySet[set]!.map((passage) => passage.id));
-      for (const question of englishSetQuestions(set).filter((item) => item.passageId)) {
-        expect(own.has(question.passageId!), `${question.id} in set ${set}`).toBe(true);
+  it('keeps each English passage inside the Gen Mock that uses it', () => {
+    for (const mock of MOCK_NUMBERS) {
+      const own = new Set(PASSAGES_BY_MOCK[mock]!.map((passage) => passage.id));
+      for (const question of mockQuestions('english', mock).filter((item) => item.passageId)) {
+        expect(own.has(question.passageId!), `${question.id} in Gen Mock ${mock}`).toBe(true);
       }
     }
   });
 
-  it('gives each English set a balanced answer key', () => {
-    for (let set = 1; set <= ENGLISH_SET_COUNT; set++) {
-      const letters = englishSetQuestions(set).map((question) => question.answerIndex);
-      for (const letter of [0, 1, 2, 3]) {
-        const share = letters.filter((value) => value === letter).length / letters.length;
-        expect(share, `set ${set} letter ${letter}`).toBeGreaterThanOrEqual(0.15);
+  it('gives each Gen Mock a balanced answer key', () => {
+    for (const id of SUBJECT_IDS) {
+      for (const mock of MOCK_NUMBERS) {
+        const letters = mockQuestions(id, mock).map((question) => question.answerIndex);
+        for (const letter of [0, 1, 2, 3]) {
+          const share = letters.filter((value) => value === letter).length / letters.length;
+          expect(share, `${id} Gen Mock ${mock} letter ${letter}`).toBeGreaterThanOrEqual(0.15);
+        }
       }
     }
-  });
-
-  it('gives every English set its own unique question IDs', () => {
-    const ids = QUESTIONS.filter((question) => question.subject === 'english').map((question) => question.id);
-    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('includes diagrams for at least one question in each science subject and mathematics', () => {
@@ -148,29 +139,31 @@ describe('question bank integrity', () => {
     }
   });
 
-  it('gives every comprehension passage about the JAMB length of 200 words', () => {
+  it('gives every comprehension passage about the JAMB length of 150 words or more', () => {
     const comprehension = PASSAGES.filter((passage) => passage.kind === 'comprehension');
-    // Three comprehension passages per set, five sets.
-    expect(comprehension.length).toBe(ENGLISH_SET_COUNT * 3);
+    // Three comprehension passages per Gen Mock.
+    expect(comprehension.length).toBe(GEN_MOCK_COUNT * 3);
     for (const passage of comprehension) {
       const words = passage.paragraphs.join(' ').split(/\s+/).length;
       expect(words, passage.id).toBeGreaterThanOrEqual(150);
     }
   });
 
-  it('keeps the bank hard: most items are hard and none are easy', () => {
+  it('keeps the bank hard: most items are hard and none are easy, in every Gen Mock', () => {
     for (const id of Object.keys(MOCK_BLUEPRINT) as SubjectId[]) {
-      const subject = QUESTIONS.filter((question) => question.subject === id);
-      const share = (level: string) =>
-        subject.filter((question) => question.difficulty === level).length / subject.length;
-      expect(share('easy'), `${id} easy`).toBe(0);
-      expect(share('hard'), `${id} hard`).toBeGreaterThanOrEqual(0.6);
+      for (const mock of MOCK_NUMBERS) {
+        const questions = mockQuestions(id, mock);
+        const share = (level: string) =>
+          questions.filter((question) => question.difficulty === level).length / questions.length;
+        expect(share('easy'), `${id} Gen Mock ${mock} easy`).toBe(0);
+        expect(share('hard'), `${id} Gen Mock ${mock} hard`).toBeGreaterThanOrEqual(0.6);
+      }
     }
   });
 
   it('gives every cloze passage all ten numbered gaps', () => {
     const cloze = PASSAGES.filter((passage) => passage.kind === 'cloze');
-    expect(cloze.length).toBe(ENGLISH_SET_COUNT);
+    expect(cloze.length).toBe(GEN_MOCK_COUNT);
     for (const passage of cloze) {
       const text = passage.paragraphs.join(' ');
       for (let gap = 1; gap <= 10; gap++) {

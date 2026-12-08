@@ -3,19 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/ui';
 import { QUESTIONS } from '../data/questions';
-import {
-  COMPULSORY_SUBJECT,
-  ENGLISH_SET_COUNT,
-  MOCK_BLUEPRINT,
-  MOCK_DURATION_MINUTES,
-  MOCK_ELECTIVE_COUNT,
-} from '../data/blueprint';
-import { SUBJECTS } from '../data/subjects';
+import { COMPULSORY_SUBJECT, GEN_MOCK_COUNT, MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, MOCK_ELECTIVE_COUNT } from '../data/blueprint';
+import { SUBJECTS, getSubject } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { firstName, useStudentName } from '../lib/profile';
 import { buildMockPaper } from '../lib/scoring';
 import { clearMockDraft, loadMockDraft, saveMockDraft, type MockDraft } from '../lib/storage';
 import type { SubjectId } from '../types';
+
+const GEN_MOCKS = Array.from({ length: GEN_MOCK_COUNT }, (_, index) => index + 1);
 
 export default function ExamSetup() {
   useDocumentTitle('Mock exam');
@@ -24,7 +20,8 @@ export default function ExamSetup() {
 
   const electives = useMemo(() => SUBJECTS.filter((s) => !s.compulsory), []);
   const [selected, setSelected] = useState<SubjectId[]>([]);
-  const [englishSet, setEnglishSet] = useState<number>(1);
+  // The Gen Mock chosen for each subject. Every subject starts on Gen Mock 1.
+  const [mocks, setMocks] = useState<Partial<Record<SubjectId, number>>>({});
   const [draft, setDraft] = useState<MockDraft | null>(() => loadMockDraft());
 
   const toggle = (id: SubjectId) =>
@@ -37,13 +34,15 @@ export default function ExamSetup() {
   const ready = selected.length === MOCK_ELECTIVE_COUNT;
   const subjectsForExam: SubjectId[] = [COMPULSORY_SUBJECT, ...selected];
   const paperSize = subjectsForExam.reduce((sum, id) => sum + MOCK_BLUEPRINT[id], 0);
+  const mockFor = (id: SubjectId) => mocks[id] ?? 1;
 
   const start = () => {
     if (!ready) return;
-    const paper = buildMockPaper(QUESTIONS, subjectsForExam, Math.random, englishSet);
+    const chosen = Object.fromEntries(subjectsForExam.map((id) => [id, mockFor(id)])) as Partial<Record<SubjectId, number>>;
+    const paper = buildMockPaper(QUESTIONS, subjectsForExam, Math.random, chosen);
     const next: MockDraft = {
       subjects: subjectsForExam,
-      englishSet,
+      mocks: chosen,
       questionIds: paper.map((q) => q.id),
       answers: {},
       flagged: [],
@@ -64,8 +63,8 @@ export default function ExamSetup() {
     <div className="container stack-lg">
       <PageHeader
         eyebrow="Mock exam"
-        title={name ? `Ready, ${firstName(name)}?` : 'Set up your mock exam'}
-        description={`The JAMB format: English (60 questions, one of five sets) plus three electives (40 questions each), 180 questions in ${MOCK_DURATION_MINUTES} minutes. Choose an English set and your electives to begin.`}
+        title={name ? `Ready, ${firstName(name)}?` : 'Prepare your mock exam'}
+        description={`The JAMB format: English (60 questions) plus three electives (40 questions each), 180 questions in ${MOCK_DURATION_MINUTES} minutes. Choose your electives, then a Gen Mock for each subject.`}
       />
 
       {draft && (
@@ -101,24 +100,6 @@ export default function ExamSetup() {
             </span>
           </div>
 
-          <fieldset className="field-group">
-            <legend>English set</legend>
-            <div className="chip-picker" role="group" aria-label="English set">
-              {Array.from({ length: ENGLISH_SET_COUNT }, (_, index) => index + 1).map((set) => (
-                <button
-                  key={set}
-                  type="button"
-                  className={englishSet === set ? 'chip-option is-active' : 'chip-option'}
-                  aria-pressed={englishSet === set}
-                  onClick={() => setEnglishSet(set)}
-                >
-                  Set {set}
-                </button>
-              ))}
-            </div>
-            <p className="small muted">Each set is a full 60-question English paper. Set {englishSet} is selected.</p>
-          </fieldset>
-
           <p className="small muted">
             Choose exactly {MOCK_ELECTIVE_COUNT} electives ({selected.length} selected).
           </p>
@@ -145,6 +126,30 @@ export default function ExamSetup() {
                 </button>
               );
             })}
+          </div>
+
+          <div className="stack-md">
+            <h3 className="section-title">Gen Mock for each subject</h3>
+            <p className="small muted">Every subject has five Gen Mocks. Pick one for each subject on your paper.</p>
+            {subjectsForExam.map((id) => (
+              <label key={id} className="gen-mock-row">
+                <span>
+                  <strong>{getSubject(id)?.name ?? id}</strong>
+                </span>
+                <select
+                  className="gen-mock-select"
+                  value={mockFor(id)}
+                  onChange={(event) => setMocks((prev) => ({ ...prev, [id]: Number(event.target.value) }))}
+                  aria-label={`Gen Mock for ${getSubject(id)?.name ?? id}`}
+                >
+                  {GEN_MOCKS.map((mock) => (
+                    <option key={mock} value={mock}>
+                      Gen Mock {mock}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
           </div>
         </section>
 

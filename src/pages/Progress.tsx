@@ -5,7 +5,7 @@ import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { getSubject } from '../data/subjects';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { isCurrentAttempt, scoreAttempt, summarizeHistory } from '../lib/progress';
+import { isCurrentAttempt, scoreAttempt, summarizeGenMocks, summarizeHistory } from '../lib/progress';
 import { firstName, useStudentName } from '../lib/profile';
 import { formatDuration } from '../lib/scoring';
 import { clearAttempts } from '../lib/storage';
@@ -19,6 +19,7 @@ export default function Progress() {
   const attempts = useMemo(() => allAttempts.filter(isCurrentAttempt), [allAttempts]);
   const earlierCount = allAttempts.length - attempts.length;
   const summary = useMemo(() => summarizeHistory(attempts), [attempts]);
+  const genMocks = useMemo(() => summarizeGenMocks(attempts), [attempts]);
   const scored = useMemo(() => attempts.map((attempt) => ({ attempt, ...scoreAttempt(attempt) })), [attempts]);
   const recent = scored.slice(0, 12);
   const mockEstimates = scored.flatMap(({ jambEstimate }) => (jambEstimate === null ? [] : [jambEstimate]));
@@ -43,6 +44,46 @@ export default function Progress() {
     refresh();
   };
 
+  // The Gen Mock checklist is shown even before the first session, so a learner can see what is available.
+  const checklist = (
+      <section className="card stack-md" aria-labelledby="gen-mock-title">
+        <div>
+          <h2 id="gen-mock-title" className="section-title">
+            Gen Mock checklist
+          </h2>
+          <p className="small muted">
+            A Gen Mock is ticked when you have answered every question in it across your saved sessions.
+          </p>
+        </div>
+        <div className="gen-mock-progress">
+          {genMocks.map((subject) => {
+            const doneCount = subject.mocks.filter((mock) => mock.done).length;
+            return (
+              <div key={subject.subject}>
+                <h3 className="gen-mock-progress__subject small">
+                  {subject.name} · {doneCount} of {subject.mocks.length} complete
+                </h3>
+                <ul className="gen-mock-checklist" aria-label={`${subject.name} Gen Mocks`}>
+                  {subject.mocks.map((mock) => (
+                    <li key={mock.mock} className={mock.done ? 'is-done' : undefined}>
+                      <Icon name={mock.done ? 'check' : 'target'} size={16} />
+                      <span>
+                        Gen Mock {mock.mock}
+                        <span className="small muted block">
+                          {mock.answered} of {mock.total} answered
+                        </span>
+                      </span>
+                      <span className="sr-only">{mock.done ? ', complete' : ', not complete'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+  );
+
   if (attempts.length === 0) {
     return (
       <div className="container stack-lg">
@@ -57,6 +98,7 @@ export default function Progress() {
           description="Complete a practice session or a mock exam and your progress will be recorded in this browser."
           action={{ label: 'Start practising', to: '/subjects' }}
         />
+        {checklist}
       </div>
     );
   }
@@ -101,6 +143,8 @@ export default function Progress() {
         <Kpi label="Questions answered" value={String(summary.questionsAnswered)} />
         <Kpi label="Time practised" value={formatDuration(summary.totalSeconds)} />
       </section>
+
+      {checklist}
 
       <div className="progress-layout">
         <section className="card" aria-labelledby="trend-title">

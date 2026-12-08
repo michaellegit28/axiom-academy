@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/ui';
 import { QUESTIONS } from '../data/questions';
-import { ENGLISH_SET_COUNT, ENGLISH_SET_SIZE } from '../data/blueprint';
+import { GEN_MOCK_COUNT } from '../data/blueprint';
 import { SUBJECTS } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { Subject } from '../types';
@@ -48,7 +48,7 @@ export default function Subjects() {
               </ul>
               <div className="subject-card__footer">
                 <span className="small muted">
-                  {subject.id === 'english' ? `${ENGLISH_SET_COUNT} sets of ${ENGLISH_SET_SIZE} questions` : `${count} sample questions`}
+                  {GEN_MOCK_COUNT} Gen Mocks · {count} questions
                 </span>
                 <Link to={`/practice/${subject.id}`} className="btn btn--primary btn--sm">
                   Practise <Icon name="arrow-right" size={14} />

@@ -1,6 +1,7 @@
-import { BANK_VERSION } from '../data/blueprint';
-import { QUESTIONS } from '../data/questions';
-import type { Attempt, Question } from '../types';
+import { BANK_VERSION, GEN_MOCK_COUNT } from '../data/blueprint';
+import { QUESTIONS, mockOf } from '../data/questions';
+import { SUBJECTS } from '../data/subjects';
+import type { Attempt, Question, SubjectId } from '../types';
 import { estimateTotal, scoreAnswers, type ScoreSummary, type TopicScore } from './scoring';
 
 /** Resolves stored question IDs against the bank. Unknown IDs are dropped. */
@@ -26,6 +27,53 @@ export function scoreAttempt(attempt: Attempt, bank: readonly Question[] = QUEST
       ? estimateTotal(result.bySubject.map((s) => ({ subject: s.subject, correct: s.correct })))
       : null;
   return { result, jambEstimate, missing: attempt.questionIds.length - questions.length };
+}
+
+export interface GenMockProgress {
+  mock: number;
+  answered: number;
+  total: number;
+  /** True once every question in this Gen Mock has been answered in a saved session. */
+  done: boolean;
+}
+
+export interface SubjectGenMockProgress {
+  subject: SubjectId;
+  name: string;
+  mocks: GenMockProgress[];
+}
+
+/**
+ * Checklist of Gen Mocks for each subject. A question counts as covered once a
+ * saved session of the current bank has answered it, so sessions combine. A
+ * Gen Mock is ticked when all of its questions are covered.
+ */
+export function summarizeGenMocks(
+  allAttempts: readonly Attempt[],
+  bank: readonly Question[] = QUESTIONS,
+): SubjectGenMockProgress[] {
+  const answeredIds = new Set<string>();
+  for (const attempt of allAttempts.filter(isCurrentAttempt)) {
+    for (const answer of attempt.answers) {
+      if (answer.selected !== null) answeredIds.add(answer.questionId);
+    }
+  }
+
+  return SUBJECTS.map((subject) => ({
+    subject: subject.id,
+    name: subject.name,
+    mocks: Array.from({ length: GEN_MOCK_COUNT }, (_, index) => {
+      const mock = index + 1;
+      const questions = bank.filter((q) => q.subject === subject.id && mockOf(q) === mock);
+      const answered = questions.filter((q) => answeredIds.has(q.id)).length;
+      return {
+        mock,
+        answered,
+        total: questions.length,
+        done: questions.length > 0 && answered === questions.length,
+      };
+    }),
+  }));
 }
 
 export interface HistorySummary {

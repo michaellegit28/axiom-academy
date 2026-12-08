@@ -2,14 +2,14 @@ import type { Passage } from '../../types';
 import { build, type Row } from './author';
 
 /**
- * Use of English, set 5 of 5: 60 questions to the JAMB blueprint, with its own
+ * Use of English, Gen Mock 5 of 5: 60 questions to the JAMB blueprint, with its own
  * four passages. Original texts, not the prescribed JAMB reading.
  *
  *   Section A (25): comprehension 5, summary 5, cloze 10, reading text 5.
  *   Section B (25): sentence interpretation 5, antonyms 5, synonyms 5, basic grammar 10.
  *   Section C (10): vowels, consonants, rhymes and homophones, word stress, emphatic stress (two each).
  */
-export const ENGLISH_SET5_PASSAGES: readonly Passage[] = [
+export const ENGLISH_MOCK5_PASSAGES: readonly Passage[] = [
   {
     id: 'pass5-solar',
     title: 'Sunlight for Village Schools',
@@ -135,4 +135,4 @@ const ROWS: Row[] = [
   ['eng5-es-02', 'Emphatic stress', 'hard', '“She was not happy about the DECISION.” With stress on “decision”, the speaker means:', ['she was not happy about anything at all', 'she made the decision herself', 'the decision was announced in the morning', 'she was not happy about the decision specifically, though she may have been happy about other things'], 3, 'Stress on “decision” narrows the unhappiness to that one thing, leaving open that she may have been pleased about others.'],
 ];
 
-export const ENGLISH_SET5_QUESTIONS = build('english', ROWS, 5);
+export const ENGLISH_MOCK5_QUESTIONS = build('english', ROWS, 5);

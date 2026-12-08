@@ -99,15 +99,16 @@ export interface MockDraft {
   /** Epoch milliseconds when the exam must end. Used instead of a countdown so reloads stay accurate. */
   endsAt: number;
   startedAt: string;
-  /** Which English set (1 to 5) the paper uses. Drafts saved before sets existed are set 1. */
-  englishSet: number;
+  /** The Gen Mock (1 to 5) chosen for each subject on this paper. Missing subjects use Gen Mock 1. */
+  mocks: Partial<Record<SubjectId, number>>;
 }
 
 export function loadMockDraft(): MockDraft | null {
   const raw = read(STORAGE_KEYS.mockDraft);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<MockDraft>;
+    // Drafts saved before each subject had its own Gen Mock kept one English number under an older field name.
+    const parsed = JSON.parse(raw) as Partial<MockDraft> & { englishSet?: number };
     if (
       !parsed ||
       !Array.isArray(parsed.questionIds) ||
@@ -124,7 +125,7 @@ export function loadMockDraft(): MockDraft | null {
       currentIndex: parsed.currentIndex,
       endsAt: parsed.endsAt,
       startedAt: parsed.startedAt ?? new Date().toISOString(),
-      englishSet: typeof parsed.englishSet === 'number' ? parsed.englishSet : 1,
+      mocks: parsed.mocks ?? (typeof parsed.englishSet === 'number' ? { english: parsed.englishSet } : {}),
     };
   } catch {
     return null;

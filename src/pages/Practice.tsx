@@ -4,8 +4,8 @@ import { Calculator } from '../components/Calculator';
 import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
-import { QUESTIONS, englishSetOf } from '../data/questions';
-import { ENGLISH_SET_COUNT } from '../data/blueprint';
+import { QUESTIONS, mockOf } from '../data/questions';
+import { GEN_MOCK_COUNT, MOCK_BLUEPRINT } from '../data/blueprint';
 import { getSubject } from '../data/subjects';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -16,6 +16,7 @@ import { shuffle } from '../lib/scoring';
 import type { Question, SubjectId } from '../types';
 
 const QUICK_SIZES = [5, 10, 20, 40] as const;
+const GEN_MOCKS = Array.from({ length: GEN_MOCK_COUNT }, (_, index) => index + 1);
 
 export default function Practice() {
   const { subjectId } = useParams();
@@ -52,8 +53,8 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   );
 
   const [topic, setTopic] = useState<string>('all');
-  // English is published in five sets. Other subjects have no set.
-  const [englishSet, setEnglishSet] = useState<number>(1);
+  // Every subject is published in five Gen Mocks. The learner picks one.
+  const [mock, setMock] = useState<number>(1);
   // Kept as text so the learner can type freely; clamped to the pool when used.
   const [sizeText, setSizeText] = useState<string>('10');
   const [instant, setInstant] = useState(true);
@@ -71,10 +72,10 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
       QUESTIONS.filter(
         (q) =>
           q.subject === subjectId &&
-          (subjectId !== 'english' || englishSetOf(q) === englishSet) &&
+          mockOf(q) === mock &&
           (topic === 'all' || q.topic === topic),
       ),
-    [subjectId, topic, englishSet],
+    [subjectId, topic, mock],
   );
 
   const requested = Number.parseInt(sizeText, 10);
@@ -135,25 +136,22 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
         />
 
         <div className="setup card">
-          {subjectId === 'english' && (
-            <fieldset className="field-group">
-              <legend>English set</legend>
-              <div className="chip-picker" role="group" aria-label="English set">
-                {Array.from({ length: ENGLISH_SET_COUNT }, (_, index) => index + 1).map((set) => (
-                  <button
-                    key={set}
-                    type="button"
-                    className={englishSet === set ? 'chip-option is-active' : 'chip-option'}
-                    aria-pressed={englishSet === set}
-                    onClick={() => setEnglishSet(set)}
-                  >
-                    Set {set}
-                  </button>
-                ))}
-              </div>
-              <p className="small muted">Each set holds 60 English questions. Practise one set at a time.</p>
-            </fieldset>
-          )}
+          <fieldset className="field-group">
+            <legend>Gen Mock</legend>
+            <select
+              className="gen-mock-select"
+              value={mock}
+              onChange={(event) => setMock(Number(event.target.value))}
+              aria-label="Gen Mock"
+            >
+              {GEN_MOCKS.map((n) => (
+                <option key={n} value={n}>
+                  Gen Mock {n}
+                </option>
+              ))}
+            </select>
+            <p className="small muted">Each Gen Mock is a full paper of {MOCK_BLUEPRINT[subjectId]} questions. Practise one at a time.</p>
+          </fieldset>
 
           <fieldset className="field-group">
             <legend>Topic</legend>

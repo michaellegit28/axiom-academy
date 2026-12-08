@@ -1,15 +1,15 @@
 import type { Passage } from '../../types';
-import { ENGLISH_SET2_PASSAGES } from './english-set2';
-import { ENGLISH_SET3_PASSAGES } from './english-set3';
-import { ENGLISH_SET4_PASSAGES } from './english-set4';
-import { ENGLISH_SET5_PASSAGES } from './english-set5';
+import { ENGLISH_MOCK2_PASSAGES } from './english-mock2';
+import { ENGLISH_MOCK3_PASSAGES } from './english-mock3';
+import { ENGLISH_MOCK4_PASSAGES } from './english-mock4';
+import { ENGLISH_MOCK5_PASSAGES } from './english-mock5';
 
 /**
  * Original reading passages for the Use of English section. Each is written
  * for Gen 300+ at roughly the length JAMB uses. None is taken from the
  * prescribed JAMB reading text. The cloze passage carries numbered gaps.
  */
-export const SET_1_PASSAGES: readonly Passage[] = [
+export const MOCK_1_PASSAGES: readonly Passage[] = [
   {
     id: 'pass-signs',
     title: 'Signs in the Sky',
@@ -53,11 +53,11 @@ export const SET_1_PASSAGES: readonly Passage[] = [
   },
 ];
 
-/** Every English passage, sets 1 to 5, followed by the reading passages of the other subjects (none). */
+/** Every English passage, Gen Mocks 1 to 5, followed by the reading passages of the other subjects (none). */
 export const PASSAGES: readonly Passage[] = [
-  ...SET_1_PASSAGES,
-  ...ENGLISH_SET2_PASSAGES,
-  ...ENGLISH_SET3_PASSAGES,
-  ...ENGLISH_SET4_PASSAGES,
-  ...ENGLISH_SET5_PASSAGES,
+  ...MOCK_1_PASSAGES,
+  ...ENGLISH_MOCK2_PASSAGES,
+  ...ENGLISH_MOCK3_PASSAGES,
+  ...ENGLISH_MOCK4_PASSAGES,
+  ...ENGLISH_MOCK5_PASSAGES,
 ];

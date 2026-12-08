@@ -174,7 +174,7 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
             Focus next
           </h2>
           {weakTopics.length === 0 ? (
-            <p className="muted">No weak topics in this session. Keep your momentum with another practice set.</p>
+            <p className="muted">No weak topics in this session. Keep your momentum with another practice session.</p>
           ) : (
             <ul className="stack-sm list-reset">
               {weakTopics.map((topic) => (

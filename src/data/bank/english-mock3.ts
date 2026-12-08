@@ -2,14 +2,14 @@ import type { Passage } from '../../types';
 import { build, type Row } from './author';
 
 /**
- * Use of English, set 3 of 5: 60 questions to the JAMB blueprint, with its own
+ * Use of English, Gen Mock 3 of 5: 60 questions to the JAMB blueprint, with its own
  * four passages. Original texts, not the prescribed JAMB reading.
  *
  *   Section A (25): comprehension 5, summary 5, cloze 10, reading text 5.
  *   Section B (25): sentence interpretation 5, antonyms 5, synonyms 5, basic grammar 10.
  *   Section C (10): vowels, consonants, rhymes and homophones, word stress, emphatic stress (two each).
  */
-export const ENGLISH_SET3_PASSAGES: readonly Passage[] = [
+export const ENGLISH_MOCK3_PASSAGES: readonly Passage[] = [
   {
     id: 'pass3-clock',
     title: 'Time Under the Palm Tree',
@@ -135,4 +135,4 @@ const ROWS: Row[] = [
   ['eng3-es-02', 'Emphatic stress', 'hard', 'The sentence “I did not take the MONEY” with stress on “money” means:', ['he took the money but denies it', 'he did not take anything at all', 'he gave the money back', 'he took something else, but not the money'], 3, 'Stress on “money” implies that the speaker took something else, while denying only the money.'],
 ];
 
-export const ENGLISH_SET3_QUESTIONS = build('english', ROWS, 3);
+export const ENGLISH_MOCK3_QUESTIONS = build('english', ROWS, 3);

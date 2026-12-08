@@ -29,7 +29,7 @@ export function toPercent(correct: number, total: number): number {
 }
 
 /**
- * Scores a set of answers against the questions they were given for.
+ * Scores a list of answers against the questions they were given for.
  * JAMB has no negative marking, so unanswered (null) questions simply score
  * nothing; they are reported separately as `attempted`.
  */
@@ -100,7 +100,7 @@ export function estimateSubjectScore(subject: SubjectId, correct: number): numbe
   return Math.min(SUBJECT_MAX_SCORE, Math.max(0, raw));
 }
 
-/** Estimated total for a set of subject scores, out of 400, as a whole number. */
+/** Estimated total for a list of subject scores, out of 400, as a whole number. */
 export function estimateTotal(subjectScores: readonly { subject: SubjectId; correct: number }[]): number {
   const sum = subjectScores.reduce((acc, s) => acc + estimateSubjectScore(s.subject, s.correct), 0);
   return Math.min(TOTAL_MAX_SCORE, Math.round(sum));
@@ -117,24 +117,21 @@ export function shuffle<T>(items: readonly T[], rng: () => number = Math.random)
 }
 
 /**
- * Builds a full-length mock paper from the JAMB blueprint. English uses one
- * chosen set (1 to 5) in bank order so reading passages stay together. Other
- * subjects are shuffled.
+ * Builds a full-length mock paper from the JAMB blueprint. Each subject uses the
+ * Gen Mock chosen for it (default 1). English keeps its bank order so reading
+ * passages stay together. Other subjects are shuffled.
  */
 export function buildMockPaper(
   bank: readonly Question[],
   subjects: readonly SubjectId[],
   rng: () => number = Math.random,
-  englishSet = 1,
+  mocks: Partial<Record<SubjectId, number>> = {},
 ): Question[] {
   return subjects.flatMap((subject) => {
-    if (subject === 'english') {
-      return bank.filter((q) => q.subject === 'english' && (q.set ?? 1) === englishSet);
-    }
-    return shuffle(
-      bank.filter((q) => q.subject === subject),
-      rng,
-    );
+    const mock = mocks[subject] ?? 1;
+    const pool = bank.filter((q) => q.subject === subject && (q.mock ?? 1) === mock);
+    if (subject === 'english') return pool;
+    return shuffle(pool, rng);
   });
 }
 

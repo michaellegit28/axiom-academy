@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from 'react';
 
 /**
- * Minimal inline icon set (stroke-based, 24×24 grid). Icons are decorative by
+ * Minimal inline icon collection (stroke-based, 24×24 grid). Icons are decorative by
  * default; pass a `label` to expose one to assistive technology.
  */
 const PATHS: Record<IconName, ReactNode> = {

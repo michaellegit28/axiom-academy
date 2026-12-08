@@ -2,14 +2,14 @@ import type { Passage } from '../../types';
 import { build, type Row } from './author';
 
 /**
- * Use of English, set 2 of 5: 60 questions to the JAMB blueprint, with its own
+ * Use of English, Gen Mock 2 of 5: 60 questions to the JAMB blueprint, with its own
  * four passages. Original texts, not the prescribed JAMB reading.
  *
  *   Section A (25): comprehension 5, summary 5, cloze 10, reading text 5.
  *   Section B (25): sentence interpretation 5, antonyms 5, synonyms 5, basic grammar 10.
  *   Section C (10): vowels, consonants, rhymes and homophones, word stress, emphatic stress (two each).
  */
-export const ENGLISH_SET2_PASSAGES: readonly Passage[] = [
+export const ENGLISH_MOCK2_PASSAGES: readonly Passage[] = [
   {
     id: 'pass2-rooftops',
     title: 'Gardens Above the Street',
@@ -134,4 +134,4 @@ const ROWS: Row[] = [
   ['eng2-es-02', 'Emphatic stress', 'hard', '“She is coming TOMORROW.” The stress on “tomorrow” shows that:', ['she is not coming at all', 'she is coming, but the verb is unclear', 'someone else will come on her behalf', 'it is tomorrow, and not another day, that she is coming'], 3, 'Stress on “tomorrow” contrasts the day with another day. The other options do not follow from it.'],
 ];
 
-export const ENGLISH_SET2_QUESTIONS = build('english', ROWS, 2);
+export const ENGLISH_MOCK2_QUESTIONS = build('english', ROWS, 2);

@@ -173,7 +173,7 @@ export default function ExamRunner() {
             >
               <span>
                 {getSubject(subjectId)?.name ?? subjectId}
-                {subjectId === 'english' ? ` · Set ${draft.englishSet}` : ''}
+                {` · Gen Mock ${draft.mocks[subjectId] ?? 1}`}
               </span>
               <span className="exam__subject-count">
                 {stats.answered}/{stats.total}
