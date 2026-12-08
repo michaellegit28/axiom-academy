@@ -2,48 +2,49 @@ import type { Passage } from '../../types';
 
 /**
  * Original reading passages for the Use of English section. Each is written
- * for Gen 300+ at about 200 words, the length JAMB uses. None is taken from
- * the prescribed JAMB reading text.
+ * for Gen 300+ at roughly the length JAMB uses. None is taken from the
+ * prescribed JAMB reading text. The cloze passage carries numbered gaps.
  */
 export const PASSAGES: readonly Passage[] = [
   {
-    id: "pass-learning",
-    title: "Learning From Mistakes",
-    kind: "comprehension",
+    id: 'pass-signs',
+    title: 'Signs in the Sky',
+    kind: 'comprehension',
     paragraphs: [
-      "Most students are taught to fear failure. A wrong answer in class is often met with silence, and a poor test result is treated as a final verdict rather than a signal. Yet the people who achieve most in any field are rarely those who never fail. They are those who fail often and learn quickly from it.",
-      "Consider a young tailor who sews a sleeve on backwards. If she hides the error, she loses the lesson along with the money. If she examines the mistake, she learns how the pattern should be read, and she is unlikely to repeat it. The same principle applies to a student who gets a mathematics problem wrong: the error shows exactly which step needs attention.",
-      "Learning from failure is not automatic, however. It requires honesty about what went wrong, and that is uncomfortable. Many students prefer to blame the examiner, the teacher or bad luck. Others become so anxious about making errors that they avoid difficult questions altogether, which guarantees that they never improve.",
-      "Teachers can help by treating errors as information. When a teacher asks a student to explain how an answer was reached, the mistake becomes a conversation rather than a punishment. Over time, the student learns that a wrong answer is not the end of the matter but the beginning of a better one.",
+      'For generations, farmers in the savanna towns read the weather from what lay around them. A ring around the moon, the early flowering of a particular tree, or the restlessness of ants before a storm were all taken as warnings to be heeded. Such signs were rarely written down. They lived in proverbs and in the memories of elders, who passed them on to the young.',
+      'Today, many of the same farmers carry phones that receive a forecast every morning. The forecasts are more precise than any proverb, yet they are not always followed. A farmer who hears on the radio that the rains will arrive on Thursday may still plant on Monday, trusting the flowering of the shea tree he has watched since childhood. The reluctance is understandable, for earlier forecasts were wrong in ways that cost crops and, in some seasons, whole livelihoods.',
+      'Neither source is sufficient alone. Traditional signs describe local conditions over many years, but they have weakened as forests were cleared and seasons grew irregular, so the link between a sign and the rain is no longer as dependable as it once was. Scientific forecasts cover large areas and reach farmers quickly, yet they can miss the fine detail of a single valley or hillside.',
+      'The most useful approach may be to combine the two. Extension officers who sit with farmers, compare the old signs with the new data and explain where each one fails do more good than either a radio bulletin or a proverb could do alone. A farmer who understands why a forecast might be wrong is better placed to decide when to plant, and when to wait.',
     ],
   },
   {
-    id: "pass-power",
-    title: "Power and the Small Trader",
-    kind: "comprehension",
+    id: 'pass-water',
+    title: 'Water for Sale',
+    kind: 'comprehension',
     paragraphs: [
-      "In many Nigerian towns, a small trader’s day is measured by the hours of electricity. A tailor who cannot run her sewing machine loses orders, and a provision seller whose freezer thaws loses stock. Because the national grid is unreliable, many traders depend on petrol generators, whose fuel is costly and whose noise disturbs their neighbours.",
-      "The cost of these generators is not always visible. A trader who spends much of her earnings on fuel has less to reinvest in stock or equipment, so her business grows slowly, or not at all. Some traders have therefore turned to solar panels, which cost far more at first but save money over time.",
-      "Solar power has its own difficulties. Panels require a sum that many small traders cannot borrow, and banks often ask for collateral that they do not have. Where cooperatives have pooled savings to buy shared panels, the results have been encouraging, though the arrangement depends on members trusting one another.",
-      "The lesson is that reliable power is not a luxury for large firms alone. It is a condition for the small trader’s growth, and until it is secured, many entrepreneurs will remain caught between high costs and uncertain profits.",
+      'In many Nigerian neighbourhoods, a household connected to the public water supply is the exception rather than the rule. Pipes laid decades ago have cracked or been sealed, and the mains often run dry for days. Residents have responded by digging boreholes, which they fit with pumps and, in some streets, sell to neighbours by the bucket.',
+      'The private boreholes solve one problem and create another. Because no agency inspects most of them, few are tested for bacteria, and some draw from shallow aquifers polluted by nearby soakaway pits. An owner who charges a fair price for fuel may still sell water that causes diarrhoea, and buyers, who have no alternative, have little power to refuse.',
+      'Public authorities have been slow to respond. Licensing schemes exist on paper, but enforcing them requires staff and funds that are scarce, and the owners of the most profitable boreholes are often well connected. Some state governments have begun to register boreholes and test samples, though the work is uneven and its results are rarely published.',
+      'A more lasting solution would combine three things: repair of the public network, so that households need not depend on private sellers; regular testing of every source sold for drinking; and clear rules on pricing, so that the poorest residents are not forced to pay the most. Without all three, the market for water will keep rewarding whoever can afford a drill rather than whoever needs the water most.',
     ],
   },
   {
-    id: "pass-sleep",
-    title: "Sleep and Revision",
-    kind: "cloze",
+    id: 'pass-mobile',
+    title: 'Mobile Money',
+    kind: 'cloze',
     paragraphs: [
-      "Many students believe that the best way to prepare for an examination is to study late into the night. Yet research on sleep (1) ___ that the brain consolidates what it has learnt while a person rests. A student who (2) ___ sleep in order to read another chapter may therefore remember less the next morning than a classmate who went to bed early. This habit is not (3) ___ to a few careless students; it is common among those who (4) ___ their revision until the final week. Such students tend to cram, and cramming (5) ___ knowledge that fades quickly.",
-      "A better arrangement is to spread study across several weeks, with short sessions (6) ___ by regular rest. Teachers often advise students to review each topic within a day of learning it, because memory (7) ___ most strongly when it is revisited. Breaks are also important. A student who studies for an hour and then (8) ___ for ten minutes often understands more than one who studies without stopping. Nutrition and exercise (9) ___ a part in this. Finally, students should remember that preparation is not measured by hours alone. A well-rested mind, (10) ___ with sensible planning, will usually outperform an exhausted one.",
+      'Mobile money has transformed the way many Nigerians handle small sums of money. A market woman who once carried notes (1) ___ her blouse can now receive payment for her goods through a simple text message. Yet the convenience has a hidden cost. Each transfer (2) ___ a fee, and users who are careless with their PINs may find their accounts emptied (3) ___ warning. Providers have promised to tighten security, but fraudsters have (4) ___ every new safeguard almost as quickly as it was introduced.',
+      'Some customers, (5) ___ an unfamiliar number calls them with an offer of a loan, are tempted to share their details. The lesson is simple: no legitimate bank will ask for a PIN. Those who (6) ___ this advice rarely lose money. Regulators, too, have a part to play. They must ensure that complaints are (7) ___ promptly and that refunds are paid without delay. Otherwise, customers will (8) ___ their trust in digital money and return to cash, which is harder to count, harder to store and far easier to lose. The aim should be a system in which convenience and safety (9) ___ together, not one in which users must choose between them. With sensible habits and firmer oversight, mobile money can (10) ___ the lives of ordinary traders as it was meant to do.',
     ],
   },
   {
-    id: "pass-letter",
-    title: "The Letter in the Tin",
-    kind: "comprehension",
+    id: 'pass-harmattan',
+    title: 'The Sweeping',
+    kind: 'comprehension',
     paragraphs: [
-      "Mama had kept the letter in a biscuit tin under her bed for eleven years. When Ngozi finally found it, the envelope had turned yellow at the edges and the stamp had come loose. She sat on the floor to read it. The chair stood too close to the window, and the afternoon sun made the paper hard to see. The letter was short. Her uncle wrote that the family plot had been sold, that the old house had been pulled down, and that he was sorry he had not written sooner. He did not say why he had waited.",
-      "Ngozi read it twice, then folded it along its old creases and held it against her chest. Across the room, the wall clock ticked on, as it had done every afternoon of her childhood. She had always assumed that the past was shut away, like the tin under the bed. Now she understood that some things are only waiting to be opened.",
+      'The harmattan arrived early that year, and Tunde woke to find the courtyard grey with dust. His grandmother was already outside, sweeping the leaves into a heap with the short broom she had used for as long as he could remember. She did not look up when he came out. ‘The wind brings the dust from the north,’ she said. ‘It will not leave until the rains are ready to come back.’',
+      'He had heard this before, but he had never believed that the wind kept a timetable. He sat on the step and watched her work. Her movements were slow, yet nothing she did was wasted. Each stroke gathered a little more of the yard, and each heap was carried to the back fence, where it would be burnt in the evening, when the air was cool enough for the smoke to rise.',
+      '‘Why do you sweep if the dust will be back tomorrow?’ he asked. She straightened her back and looked at him for a long moment. ‘Because today the yard is mine,’ she said. ‘Tomorrow is the wind’s business.’',
     ],
   },
 ];
