@@ -977,9 +977,12 @@
   min-width: 0;
   font-weight: 650;
   font-size: var(--text-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* Subject names wrap onto a second line rather than being cut off. */
+.exam__title > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .exam__timer {
@@ -1023,6 +1026,8 @@
   grid-template-columns: 290px minmax(0, 1fr);
   gap: var(--s-5);
   padding: var(--s-5);
+  /* Clears the fixed Calculator button (about 56px plus its offset). */
+  padding-bottom: calc(var(--s-5) + 72px);
   max-width: 1280px;
   width: 100%;
   margin-inline: auto;
