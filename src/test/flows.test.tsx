@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { STORAGE_KEYS, loadAttempts } from '../lib/storage';
 import { mockQuestions } from '../data/questions';
+import { listTopics } from '../lib/study';
 
 function renderAt(path: string) {
   return render(
@@ -205,3 +206,75 @@ describe('navigation', () => {
     expect(await screen.findByText(/page not found/i)).toBeTruthy();
   });
 });
+
+describe('topic study flow', () => {
+  const englishTopic = listTopics('english')[0];
+  if (!englishTopic) throw new Error('expected an English topic');
+  const { slug, topic } = englishTopic;
+
+  it('finds a topic from the study list and opens it', async () => {
+    renderAt('/study?subject=english');
+    const link = await waitFor(() => {
+      const found = document.querySelector<HTMLAnchorElement>(`a[href="/study/english/${slug}"]`);
+      expect(found).not.toBeNull();
+      return found as HTMLAnchorElement;
+    });
+    fireEvent.click(link);
+    expect(await screen.findByRole('radio', { name: 'Learn' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: topic })).toBeTruthy();
+  });
+
+  it('learns a topic with the answer shown after each question, and saves a topic study session', async () => {
+    renderAt(`/study/english/${slug}`);
+
+    fireEvent.click(await screen.findByRole('button', { name: /start learning/i }));
+    expect(await screen.findByText(/Question 1 of/i)).toBeTruthy();
+
+    const options = document.querySelectorAll<HTMLButtonElement>('.question .option');
+    expect(options.length).toBe(4);
+    fireEvent.click(options[0] as HTMLButtonElement);
+    expect(await screen.findByRole('status')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /end & see results/i }));
+
+    await waitFor(() => expect(loadAttempts()).toHaveLength(1));
+    const [saved] = loadAttempts();
+    expect(saved?.mode).toBe('practice');
+    expect(saved?.topic).toBe(topic);
+    expect(saved?.subjects).toEqual(['english']);
+    expect((await screen.findAllByText('Topic study')).length).toBeGreaterThan(0);
+  });
+
+  it('tests a topic with answers hidden until the end, and saves a topic test', async () => {
+    renderAt(`/study/english/${slug}`);
+
+    fireEvent.click(await screen.findByRole('radio', { name: 'Test yourself' }));
+    fireEvent.click(screen.getByRole('button', { name: /start test/i }));
+    expect(await screen.findByText(/Question 1 of/i)).toBeTruthy();
+
+    const options = document.querySelectorAll<HTMLButtonElement>('.question .option');
+    fireEvent.click(options[0] as HTMLButtonElement);
+    // Nothing is revealed while the test is running.
+    expect(document.querySelector('.option.is-correct, .option.is-wrong')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /end & see results/i }));
+
+    await waitFor(() => expect(loadAttempts()).toHaveLength(1));
+    const [saved] = loadAttempts();
+    expect(saved?.mode).toBe('topic');
+    expect(saved?.topic).toBe(topic);
+    expect((await screen.findAllByText('Topic test')).length).toBeGreaterThan(0);
+  });
+
+  it('shows a friendly message for a topic that does not exist', async () => {
+    renderAt('/study/english/no-such-topic');
+    expect(await screen.findByText(/could not find that topic/i)).toBeTruthy();
+  });
+
+  it('links subject topics to their study pages from Subjects', async () => {
+    renderAt('/subjects');
+    await waitFor(() => expect(document.querySelector(`a[href="/study/english/${slug}"]`)).not.toBeNull());
+  });
+});
+

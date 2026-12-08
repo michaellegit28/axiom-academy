@@ -157,7 +157,12 @@ export interface Question {
   explanation: string;
 }
 
-export type AttemptMode = 'practice' | 'mock';
+/**
+ * practice: a practice session across a subject (or a topic study session, when `topic` is set).
+ * topic: a timed-free test of one topic, taken without answers shown until the end.
+ * mock: a full JAMB-style paper.
+ */
+export type AttemptMode = 'practice' | 'topic' | 'mock';
 
 /** One learner answer. `selected` is null when the question was skipped. */
 export interface AnswerRecord {
@@ -177,4 +182,6 @@ export interface Attempt {
   durationSeconds: number;
   questionIds: string[];
   answers: AnswerRecord[];
+  /** The topic studied or tested, for topic sessions. Missing on other sessions. */
+  topic?: string;
 }

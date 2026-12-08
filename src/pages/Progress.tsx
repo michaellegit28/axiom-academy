@@ -9,6 +9,14 @@ import { isCurrentAttempt, scoreAttempt, summarizeGenMocks, summarizeHistory } f
 import { firstName, useStudentName } from '../lib/profile';
 import { formatDuration } from '../lib/scoring';
 import { clearAttempts } from '../lib/storage';
+import type { Attempt } from '../types';
+
+/** Short session type for the history table. */
+function shortSessionLabel(attempt: Attempt): string {
+  if (attempt.mode === 'mock') return 'Mock';
+  if (attempt.mode === 'topic') return 'Topic test';
+  return attempt.topic ? 'Topic study' : 'Practice';
+}
 
 export default function Progress() {
   useDocumentTitle('Progress');
@@ -224,7 +232,7 @@ export default function Progress() {
                   <tr key={attempt.id}>
                     <td>{new Date(attempt.finishedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</td>
                     <td>
-                      <span className="badge badge--muted">{attempt.mode === 'mock' ? 'Mock' : 'Practice'}</span>
+                      <span className="badge badge--muted">{shortSessionLabel(attempt)}</span>
                     </td>
                     <td className="small">
                       {attempt.subjects.map((id) => getSubject(id)?.name ?? id).join(', ')}

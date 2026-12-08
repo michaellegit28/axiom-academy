@@ -50,7 +50,7 @@ src/
   hooks/               theme, countdown clock, keyboard shortcuts, store
   components/          layout, question card, diagram renderer, calculator,
                        name form, icons, UI primitives
-  pages/               Home, Subjects, Practice, ExamSetup, ExamRunner,
+  pages/               Home, Subjects, Practice, Study, StudyTopic, ExamSetup, ExamRunner,
                        Results, Progress, About, NotFound
   styles/              tokens, base, components, features
   test/                integration tests for the main flows

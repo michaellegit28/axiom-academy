@@ -10,6 +10,7 @@ import { NameDialog } from './NameDialog';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/subjects', label: 'Subjects' },
+  { to: '/study', label: 'Study' },
   { to: '/exam', label: 'Mock exam' },
   { to: '/progress', label: 'Progress' },
   { to: '/about', label: 'About' },

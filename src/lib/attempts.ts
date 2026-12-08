@@ -10,6 +10,7 @@ interface CreateAttemptInput {
   answers: Readonly<Record<string, number | null | undefined>>;
   startedAt: string;
   durationSeconds: number;
+  topic?: string;
 }
 
 /**
@@ -23,8 +24,9 @@ export function createAttempt({
   answers,
   startedAt,
   durationSeconds,
+  topic,
 }: CreateAttemptInput): Attempt {
-  return {
+  const attempt: Attempt = {
     id: newId(mode),
     bankVersion: BANK_VERSION,
     mode,
@@ -35,4 +37,13 @@ export function createAttempt({
     questionIds: questions.map((q) => q.id),
     answers: questions.map((q) => ({ questionId: q.id, selected: answers[q.id] ?? null })),
   };
+  if (topic !== undefined) attempt.topic = topic;
+  return attempt;
+}
+
+/** The label used for a session's type, on the results page and in history. */
+export function sessionLabel(attempt: Pick<Attempt, 'mode' | 'topic'>): string {
+  if (attempt.mode === 'mock') return 'Mock exam';
+  if (attempt.mode === 'topic') return 'Topic test';
+  return attempt.topic ? 'Topic study' : 'Practice session';
 }
