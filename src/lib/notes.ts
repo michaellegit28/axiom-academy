@@ -46,6 +46,7 @@ const STYLE = `
   p { margin: 0 0 12px; }
   ul { margin: 0 0 12px; padding-left: 22px; }
   li { margin-bottom: 6px; }
+  .plain { background: #fff7e6; border-left: 4px solid #a86a0c; padding: 12px 16px; border-radius: 6px; margin: 0 0 8px; }
   .rules { background: #eef6f3; border-left: 4px solid #0b7a62; padding: 14px 18px; border-radius: 6px; }
   .example { border: 1px solid #d5d9d2; border-radius: 8px; padding: 16px 18px; margin: 0 0 18px; background: #fff; break-inside: avoid; }
   .example__label { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; color: #0b7a62; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .06em; }
@@ -111,8 +112,11 @@ function lessonBody(notes: LessonNotes, titleLevel: number | null): string {
     ? examples.map((question, index) => exampleHtml(question, index + 1)).join('\n')
     : '<p>No worked examples are available for this topic yet.</p>';
   return `${titleHtml}<p class="lead">${escapeHtml(lesson.summary)}</p>
+<div class="plain"><strong>The idea in plain words.</strong> ${escapeHtml(lesson.intuition)}</div>
 <${h(sectionLevel)}>Key ideas</${h(sectionLevel)}>
 ${paragraphs(lesson.concepts)}
+<${h(sectionLevel)}>How to solve it</${h(sectionLevel)}>
+<ol>${lesson.method.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
 <${h(sectionLevel)}>Rules to remember</${h(sectionLevel)}>
 <div class="rules">${list(lesson.facts)}</div>
 <${h(sectionLevel)}>Common mistakes</${h(sectionLevel)}>

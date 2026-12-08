@@ -1,0 +1,257 @@
+import type { LessonDraft } from './types';
+
+/** Physics lessons, part 3. Every worked number was checked by hand. */
+export const PHYSICS_PART_3: LessonDraft[] = [
+  {
+    topic: "Magnetism",
+    summary: "Magnetic fields, the force on a current-carrying wire and the motor effect.",
+    intuition: "A magnet has a field that pushes or pulls other magnets and certain metals. A wire carrying current makes a magnetic field too, and a second field nearby pushes on it. That push is the principle behind every electric motor.",
+    concepts: [
+      "A magnetic field is a region where a magnetic material or a moving charge feels a force. Field lines run from north to south outside a magnet, and they never cross. Like poles repel and unlike poles attract. The field is strongest where the lines are closest together. The Earth behaves like a large bar magnet, which is why a compass needle points roughly north.",
+      "A current-carrying wire in a magnetic field feels a force F = BIL sin θ, where B is the flux density in tesla, I the current, L the length of wire in the field, and θ the angle between the wire and the field. A wire of length 0.3 m carrying 5 A perpendicular to a field of 0.2 T feels F = 0.2 × 5 × 0.3 = 0.3 N. The force is zero when the wire runs parallel to the field.",
+      "Use Fleming's left-hand rule to find the direction of the force: the first finger points along the field, the second finger along the current, and the thumb gives the direction of the force on the wire. Reversing either the current or the field reverses the force, but reversing both leaves it unchanged.",
+      "The motor effect is the basis of a DC motor. A coil carrying current sits between magnetic poles, and the two sides of the coil feel opposite forces, which turn it. A split-ring commutator reverses the current every half-turn, so the turning is continuous rather than stopping.",
+    ],
+    facts: [
+      "Force on a current-carrying conductor: F = BIL sin θ.",
+      "Force is greatest when the wire is at right angles to the field, and zero when parallel.",
+      "Fleming's left-hand rule gives the direction of the force.",
+      "Magnetic flux density B is measured in tesla (T).",
+    ],
+    method: [
+      "Identify the flux density B, the current I, the length L and the angle θ.",
+      "Substitute into F = BIL sin θ, with sin 90° = 1 for a perpendicular wire.",
+      "Use Fleming's left-hand rule for the direction of the force.",
+      "Check that the answer is in newtons.",
+    ],
+    pitfalls: [
+      "Forgetting the sin θ term, which makes the force zero when the wire is parallel to the field.",
+      "Using the length of the whole wire when only the part in the field matters.",
+      "Confusing Fleming's left-hand rule with the right-hand rule for generators.",
+    ],
+  },
+  {
+    topic: "Electricity",
+    summary: "Current, potential difference, resistance, power and the series and parallel circuits.",
+    intuition: "Electric current is a flow of charge, like water through a pipe. Potential difference is the push that drives it, and resistance is what slows it down. The three are linked by Ohm's law, and every circuit question starts from it.",
+    concepts: [
+      "Current I is the rate of flow of charge, in amperes, where 1 A is 1 coulomb per second. Potential difference V is the energy transferred per coulomb, in volts. Resistance R = V/I, in ohms. Ohm's law holds for a metallic conductor at constant temperature. A 12 V supply across a 4 Ω resistor drives a current of 12 / 4 = 3 A, and dissipates power P = VI = 12 × 3 = 36 W.",
+      "In a series circuit the current is the same through each component, and the total resistance is the sum: R = R₁ + R₂ + R₃. Three resistors of 2 Ω, 4 Ω and 6 Ω in series have a total resistance of 12 Ω. In a parallel circuit the voltage is the same across each branch, and the reciprocal of the total resistance is the sum of the reciprocals. Resistors of 6 Ω and 3 Ω in parallel give 1/R = 1/6 + 1/3 = 1/2, so R = 2 Ω.",
+      "Electrical energy is E = VIt, or E = Pt. A 36 W lamp left on for 2 hours uses 36 × 7200 = 259 200 J. Electricity is charged in kilowatt-hours: 1 kWh is 3.6 × 10⁶ J. Multiply the power in kilowatts by the time in hours to get the energy in kilowatt-hours.",
+      "Adding a resistor in parallel always lowers the total resistance, because the current has more than one route to take. Adding one in series always raises it. This is why adding more appliances to a mains circuit draws more current, not less, and why fuses are needed.",
+    ],
+    facts: [
+      "Ohm's law: V = IR; power P = VI = I²R = V²/R.",
+      "Series: R = R₁ + R₂ + …; parallel: 1/R = 1/R₁ + 1/R₂ + ….",
+      "Energy E = Pt; 1 kWh = 3.6 × 10⁶ J.",
+      "Current is the same in all components in series; voltage is the same across branches in parallel.",
+    ],
+    method: [
+      "Identify whether the components are in series or parallel.",
+      "Combine the resistances with the right rule, reducing step by step.",
+      "Use V = IR to find the current or voltage, and P = VI to find the power.",
+      "Convert energy to kWh or J if asked, using E = Pt with consistent units.",
+    ],
+    pitfalls: [
+      "Adding resistances in parallel as if they were in series.",
+      "Forgetting that the current is shared between branches in parallel.",
+      "Mixing units: time in minutes or power in kilowatts in a formula that needs seconds or watts.",
+    ],
+  },
+  {
+    topic: "Capacitance",
+    summary: "Capacitors, the charge they store, energy stored, and capacitors in series and parallel.",
+    intuition: "A capacitor is a store of electric charge. It holds the charge on two plates separated by an insulator, and it releases the charge quickly when connected. Its usefulness depends on how much charge it holds for each volt across it.",
+    concepts: [
+      "Capacitance C is the charge stored per volt across the capacitor: C = Q/V, measured in farads (F). Most useful capacitors are measured in microfarads (μF) or picofarads (pF). A 2 μF capacitor charged to 10 V stores Q = CV = 2 × 10⁻⁶ × 10 = 2 × 10⁻⁵ C, or 20 μC. The charge is proportional to the voltage, so a graph of Q against V is a straight line through the origin, with gradient C.",
+      "The energy stored in a capacitor is E = ½CV² = ½QV. For the same capacitor at 10 V, E = ½ × 2 × 10⁻⁶ × 100 = 1 × 10⁻⁴ J, or 0.1 mJ. Energy stored rises with the square of the voltage, so doubling the voltage quadruples the energy. The energy is released when the capacitor discharges, which is how camera flashes work.",
+      "In parallel, capacitances add: C = C₁ + C₂ + …, because each capacitor stores its own charge at the same voltage. In series the reciprocals add: 1/C = 1/C₁ + 1/C₂ + …, because each capacitor carries the same charge and the voltages share out. Capacitors of 2 μF and 4 μF in series give 1/C = 1/2 + 1/4 = 3/4, so C = 1.33 μF; in parallel they give 6 μF.",
+      "A capacitor in a DC circuit charges and discharges with an exponential curve, with time constant τ = RC. After one time constant the charge has reached about 63% of its final value. The dielectric between the plates increases capacitance, and a larger plate area or smaller separation also increases it.",
+    ],
+    facts: [
+      "C = Q/V, in farads; Q = CV.",
+      "Energy stored: E = ½CV² = ½QV.",
+      "Parallel: C = C₁ + C₂; series: 1/C = 1/C₁ + 1/C₂.",
+      "Time constant τ = RC.",
+    ],
+    method: [
+      "Identify the capacitance in farads, converting μF or pF to F first.",
+      "Use Q = CV for the charge, and E = ½CV² for the energy.",
+      "For a combination, reduce parallel branches by adding, and series groups by reciprocals.",
+      "Check that the energy is in joules and that the charge is in coulombs.",
+    ],
+    pitfalls: [
+      "Adding capacitances in series, which is the rule for resistors in parallel.",
+      "Using microfarads in a formula that needs farads without converting.",
+      "Assuming energy is proportional to voltage, when it is proportional to the square.",
+    ],
+  },
+  {
+    topic: "Electromagnetic induction",
+    summary: "Faraday's and Lenses' laws, induced EMF and how a generator works.",
+    intuition: "A changing magnetic field makes a voltage in a nearby wire. This is the principle behind almost all electricity generation: moving a magnet near a coil, or turning a coil in a magnetic field, pushes electrons along the wire.",
+    concepts: [
+      "Faraday's law states that the induced EMF is equal to the rate of change of magnetic flux linkage: EMF = −N ΔΦ/Δt, where N is the number of turns and Φ the magnetic flux. Flux is measured in webers (Wb). A coil of 200 turns whose flux falls from 0.02 Wb to zero in 0.5 s has EMF = 200 × 0.02 / 0.5 = 8 V. A faster change, or more turns, gives a larger EMF.",
+      "Lenz's law states that the induced current flows in the direction that opposes the change producing it. This is the reason for the minus sign in Faraday's law. A magnet dropped through a copper tube is slowed by the currents it induces, because those currents create a field that opposes its motion. Energy is conserved: the work done against this opposing force becomes electrical energy.",
+      "In a generator, a coil rotates in a magnetic field, so the flux through it changes continuously. The EMF follows a sine curve, and the output is alternating current. Slip rings allow the output to be taken from the rotating coil. A commutator instead gives a direct current, because it reverses the connections each half-turn.",
+      "The induced EMF is greatest when the coil moves perpendicular to the field, cutting the greatest number of lines per second, and zero when the coil moves parallel to them. Students often confuse the flux, which is the total field through the coil, with the rate of change of flux, which determines the EMF.",
+    ],
+    facts: [
+      "Faraday's law: EMF = −N ΔΦ/Δt.",
+      "Lenz's law: the induced effect opposes the change that causes it.",
+      "Magnetic flux is measured in weber (Wb).",
+      "A rotating coil in a field produces an alternating EMF with a sine waveform.",
+    ],
+    method: [
+      "Identify the number of turns, the change in flux and the time over which it changes.",
+      "Use EMF = N ΔΦ/Δt, and include the minus sign only for the direction, not the magnitude.",
+      "For a generator, relate the EMF to the rate at which the coil cuts field lines.",
+      "Check that the answer is in volts.",
+    ],
+    pitfalls: [
+      "Confusing flux with the rate of change of flux.",
+      "Forgetting to multiply by the number of turns.",
+      "Thinking that an induced current flows in the direction that helps the change, when Lenz's law says it opposes it.",
+    ],
+  },
+  {
+    topic: "Transformers",
+    summary: "How transformers change voltage, the turns ratio, power losses and the national grid.",
+    intuition: "A transformer changes the voltage of an alternating supply using two coils wound on one iron core. The voltage rises or falls in the ratio of the turns, and power is nearly the same on both sides. That is why power is sent along the grid at high voltage: less current means less energy lost as heat.",
+    concepts: [
+      "For an ideal transformer, the voltage ratio equals the turns ratio: Vp/Vs = Np/Ns. A transformer with 1200 turns on the primary and 60 turns on the secondary, fed from 240 V, gives Vs = 240 × 60 / 1200 = 12 V. This is a step-down transformer, because the secondary has fewer turns and so a lower voltage.",
+      "An ideal transformer conserves power, so VpIp = VsIs. If the primary draws 0.5 A from 240 V, it uses 120 W. The secondary delivers 12 V, so its current is 120 / 12 = 10 A, which gives the same 120 W. A step-down transformer therefore gives a larger current on the secondary, and a step-up transformer gives a smaller one.",
+      "The power losses in a transmission line are I²R, where R is the resistance of the cables. Transmitting power at high voltage reduces the current for the same power, so the loss falls with the square of the current. Doubling the voltage halves the current and reduces the loss to one quarter, which is why the grid uses transformers to step voltages up for long distances and down for homes.",
+      "Transformers work only with alternating current, because a steady current produces a steady field, and a field that does not change induces no EMF. The iron core carries the flux from one coil to the other. Laminated cores reduce the eddy currents that would otherwise heat the core and waste energy.",
+    ],
+    facts: [
+      "Voltage ratio: Vp/Vs = Np/Ns.",
+      "Ideal transformer: VpIp = VsIs (power conserved).",
+      "Power loss in a line: P = I²R.",
+      "Transformers work only with alternating current.",
+    ],
+    method: [
+      "Identify which coil is the primary and which is the secondary, and the number of turns in each.",
+      "Use Vs = Vp × Ns/Np to find the secondary voltage.",
+      "Use VpIp = VsIs to find a current if one is given.",
+      "Check that a step-down transformer gives a lower voltage and higher current on the secondary.",
+    ],
+    pitfalls: [
+      "Putting the turns ratio the wrong way round, so the voltage goes the wrong direction.",
+      "Assuming the current is the same on both sides when only the power is the same.",
+      "Forgetting that transformers do not work with direct current.",
+    ],
+  },
+  {
+    topic: "Photoelectric effect",
+    summary: "Photons, the threshold frequency, the work function and the maximum kinetic energy of photoelectrons.",
+    intuition: "Light striking a metal can knock electrons out of it, but only if the light is above a certain frequency. Below that, no electrons come out, however bright the light. This showed that light arrives in packets of energy called photons.",
+    concepts: [
+      "A photon of frequency f carries energy E = hf, where h = 6.63 × 10⁻³⁴ J s is the Planck constant. Brightness changes the number of photons per second, not their energy. Light at 1.0 × 10¹⁵ Hz has photon energy 6.63 × 10⁻¹⁹ J, which is 4.14 eV, since 1 eV = 1.6 × 10⁻¹⁹ J. This energy is the same whatever the intensity of the light.",
+      "The work function φ is the minimum energy needed to free an electron from the surface of a metal. The threshold frequency is f₀ = φ/h, below which no electrons are emitted, however intense the light. A metal with a work function of 2.0 eV has a threshold frequency of about 4.8 × 10¹⁴ Hz.",
+      "The maximum kinetic energy of an emitted electron is KE_max = hf − φ, which is Einstein's photoelectric equation. The light from the example above, with energy 4.14 eV on a metal of work function 2.0 eV, gives an electron with maximum kinetic energy 4.14 − 2.0 = 2.14 eV. Increasing the intensity increases the number of electrons emitted but not their maximum energy.",
+      "The photoelectric effect is evidence against the wave theory of light for this phenomenon. A wave of any frequency would eventually transfer enough energy to free an electron if it were bright enough. The fact that frequency, not intensity, sets whether electrons are emitted is the key observation.",
+    ],
+    facts: [
+      "Photon energy: E = hf; h = 6.63 × 10⁻³⁴ J s.",
+      "Threshold frequency: f₀ = φ/h.",
+      "Einstein's equation: KE_max = hf − φ.",
+      "Intensity changes the number of electrons emitted, not their maximum kinetic energy.",
+    ],
+    method: [
+      "Convert all energies to the same unit, eV or J.",
+      "Find the photon energy E = hf, or use the given value.",
+      "Subtract the work function to find KE_max = hf − φ.",
+      "Check that KE_max is positive. If hf is less than φ, no electrons are emitted.",
+    ],
+    pitfalls: [
+      "Mixing eV and J in the same calculation.",
+      "Assuming a brighter light gives electrons with more energy.",
+      "Forgetting that a light below the threshold frequency emits no electrons at all.",
+    ],
+  },
+  {
+    topic: "Quantum physics",
+    summary: "Energy levels, photon emission and absorption, and de Broglie wavelength.",
+    intuition: "Electrons in atoms can only have certain energies. When an electron drops from a higher level to a lower one, it releases a photon with exactly the energy of the gap. Each element therefore gives a line spectrum, a set of sharp colours that acts as a fingerprint.",
+    concepts: [
+      "The energy of a photon released in a transition is ΔE = hf = hc/λ. Electrons in an atom occupy discrete energy levels, and the energies are fixed. A transition between two levels that differ by 3.0 eV releases a photon of frequency f = E/h = (3.0 × 1.6 × 10⁻¹⁹) / (6.63 × 10⁻³⁴) ≈ 7.2 × 10¹⁴ Hz. The wavelength is about 414 nm, which is violet light.",
+      "A quicker way to find the wavelength in nanometres is λ = 1240/E, with E in eV. A photon of 3.0 eV has λ = 1240 / 3.0 ≈ 413 nm, which agrees with the result above. Photons are absorbed as well as emitted, but only if the photon energy exactly matches a gap between levels.",
+      "A moving particle has a wave associated with it, with wavelength λ = h/p, where p = mv is its momentum. This is the de Broglie wavelength. An electron moving at 1.0 × 10⁶ m/s has p = 9.1 × 10⁻³¹ × 1.0 × 10⁶ = 9.1 × 10⁻²⁵ kg m/s, so λ = 6.63 × 10⁻³⁴ / 9.1 × 10⁻²⁵ ≈ 7.3 × 10⁻¹⁰ m, comparable with atomic spacing.",
+      "The de Broglie wavelength is tiny for everyday objects. A 0.15 kg ball moving at 30 m/s has a wavelength of about 1.5 × 10⁻³⁴ m, far too small to observe. This is why wave behaviour of matter is only seen for particles as light as electrons.",
+    ],
+    facts: [
+      "Photon energy ΔE = hf = hc/λ.",
+      "Line spectrum: each transition gives a single wavelength.",
+      "de Broglie wavelength: λ = h/p = h/(mv).",
+      "Quick conversion: λ (nm) = 1240 / E (eV).",
+    ],
+    method: [
+      "Identify the energy difference of the transition, in eV or joules.",
+      "Find the frequency f = E/h, or the wavelength λ = hc/E or λ = 1240/E.",
+      "For a particle, find its momentum p = mv, then λ = h/p.",
+      "Check that the energy is positive for emission and that the wavelength is sensible.",
+    ],
+    pitfalls: [
+      "Using the wrong units for E, mixing eV and joules.",
+      "Confusing the photon energy with the energy of the electron.",
+      "Forgetting that the de Broglie wavelength falls as momentum rises.",
+    ],
+  },
+  {
+    topic: "Nuclear physics",
+    summary: "The structure of the nucleus, isotopes, mass defect and binding energy.",
+    intuition: "The nucleus holds protons and neutrons together against the repulsion between protons. The mass of a nucleus is slightly less than the sum of its parts, and that missing mass is the energy that holds it together.",
+    concepts: [
+      "A nucleus is written as ᴬZX, where A is the nucleon number (protons plus neutrons) and Z is the proton number. Uranium-238 has Z = 92 protons and A − Z = 146 neutrons. Isotopes of an element have the same Z but different numbers of neutrons, so they have the same chemistry but different masses and stabilities.",
+      "The mass of a nucleus is less than the sum of its separate protons and neutrons. This difference is the mass defect, Δm, and it is related to the binding energy by E = Δm c², where c = 3.0 × 10⁸ m/s. One atomic mass unit (u) of mass defect corresponds to about 931 MeV of binding energy. The binding energy per nucleon peaks around iron-56, which is why nuclear fusion of light nuclei and fission of heavy nuclei both release energy.",
+      "The strong nuclear force holds nucleons together over very short distances, about a few femtometres. It is stronger than the electrostatic repulsion between protons, but it acts only over short distances. This is why large nuclei become unstable: each added proton adds to the repulsion across the whole nucleus, while the strong force acts mainly between neighbouring nucleons.",
+      "The nucleus is very small compared with the atom. An atom of radius about 10⁻¹⁰ m has a nucleus of radius around 10⁻¹⁴ to 10⁻¹⁵ m, so almost all the mass is concentrated in a tiny volume. This is why the density of nuclear matter is extremely high.",
+    ],
+    facts: [
+      "Nucleus notation: ᴬZX; neutrons = A − Z.",
+      "Isotopes: same Z, different A.",
+      "Binding energy: E = Δm c²; 1 u ≈ 931 MeV.",
+      "Binding energy per nucleon is highest near iron-56.",
+    ],
+    method: [
+      "Identify the proton number Z and the nucleon number A.",
+      "Work out the number of neutrons as A − Z.",
+      "For binding energy, find the mass defect and multiply by c².",
+      "Check that the answer is in MeV or joules as the question requires.",
+    ],
+    pitfalls: [
+      "Confusing the proton number with the nucleon number.",
+      "Thinking that isotopes differ in their chemistry, when they differ in the number of neutrons only.",
+      "Treating the mass defect as extra mass, when it is missing mass.",
+    ],
+  },
+  {
+    topic: "Radioactivity",
+    summary: "Alpha, beta and gamma radiation, decay equations, and half-life.",
+    intuition: "Some nuclei are unstable and break down, emitting radiation. Each type of radiation changes the nucleus in a particular way, and the time it takes for half of a sample to decay, the half-life, is fixed for each nucleus.",
+    concepts: [
+      "An alpha particle is a helium nucleus, ⁴₂He, with charge +2e. Emitting one lowers the nucleon number by 4 and the proton number by 2. For example, radium-226 decays to radon-222 with the equation ²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He. A beta-minus particle is an electron emitted when a neutron becomes a proton: the nucleon number stays the same, and the proton number rises by 1. Gamma rays are high-energy photons and change neither A nor Z.",
+      "Radioactive decay is random for each nucleus, but predictable for a large sample. The half-life is the time for half the nuclei in a sample to decay. A sample of 80 g with a half-life of 8 days has 40 g remaining after 8 days, 20 g after 16 days, and 10 g after 24 days. After n half-lives, the mass left is m₀ × (1/2)ⁿ.",
+      "The activity of a source is the number of decays per second, measured in becquerels (Bq). It falls exponentially with time, with the same half-life as the mass. A source with an activity of 800 Bq falls to 400 Bq after one half-life. Activity should not be confused with the energy of the radiation, which is a separate property.",
+      "Radiation is dangerous because it ionises atoms, damaging living cells. Alpha particles are stopped by paper and carry the greatest ionising effect, while gamma rays pass through thick material and need lead or concrete to absorb them. Beta particles are stopped by a few millimetres of aluminium.",
+    ],
+    facts: [
+      "Alpha: A decreases by 4, Z decreases by 2. Beta-minus: A unchanged, Z increases by 1. Gamma: no change.",
+      "Half-life: after n half-lives, N = N₀ (1/2)ⁿ.",
+      "Activity is measured in becquerels (Bq), decays per second.",
+      "Alpha is stopped by paper; beta by a few millimetres of aluminium; gamma needs dense material.",
+    ],
+    method: [
+      "Identify the type of decay and write the nuclear equation.",
+      "Balance the nucleon numbers and proton numbers on each side of the arrow.",
+      "For half-life questions, count the number of half-lives elapsed.",
+      "Multiply the starting amount by (1/2) for each half-life.",
+    ],
+    pitfalls: [
+      "Balancing only one of A or Z in a decay equation.",
+      "Subtracting half-lives from the total time instead of halving the amount for each one.",
+      "Assuming that all radiation is stopped by the same material.",
+    ],
+  },
+];

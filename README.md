@@ -39,7 +39,8 @@ src/
     blueprint.ts       JAMB paper blueprint (60 English + 40 per elective, 120 min)
     questions.ts       assembles the bank; passage lookup
     bank/              original questions per subject, passages, authoring helper
-    lessons/           textbook lessons per subject (key ideas, rules, pitfalls),
+    lessons/           textbook lessons per topic (plain-words idea, worked explanations,
+                       method steps, pitfalls), one file group per subject,
                        one entry per bank topic; checked against the bank by a test
   lib/
     scoring.ts         scoring, JAMB-style estimates, paper building, durations

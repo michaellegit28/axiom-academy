@@ -8,10 +8,14 @@ export interface LessonDraft {
   topic: string;
   /** One sentence shown in contents lists. */
   summary: string;
-  /** The explanation, in paragraphs. */
+  /** The idea in plain words, before any terms or symbols. */
+  intuition: string;
+  /** The explanation, in paragraphs, built up from the simplest case. */
   concepts: string[];
   /** Rules, formulae and definitions to remember. */
   facts: string[];
+  /** How to tackle a typical problem on this topic, step by step. */
+  method: string[];
   /** Mistakes students commonly make on this topic. */
   pitfalls: string[];
 }
