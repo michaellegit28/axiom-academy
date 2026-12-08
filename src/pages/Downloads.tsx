@@ -26,6 +26,25 @@ export default function Downloads() {
         ))}
       </ul>
 
+      <section className="card download-app" aria-labelledby="install-app">
+        <h2 id="install-app">Install Gen 300+ on your phone</h2>
+        <p>
+          You can add Gen 300+ to your home screen from the website, with no app store and no download. It then opens
+          full screen, like an app. Website updates appear the next time you open it.
+        </p>
+        <ol>
+          <li>
+            <strong>Android (Chrome):</strong> open this site, tap the menu (⋮) and choose <strong>Install app</strong> or{' '}
+            <strong>Add to Home screen</strong>.
+          </li>
+          <li>
+            <strong>iPhone (Safari):</strong> open this site, tap the Share button and choose{' '}
+            <strong>Add to Home Screen</strong>.
+          </li>
+        </ol>
+        <p className="small muted">The app needs an internet connection when you open it.</p>
+      </section>
+
       <section className="card download-howto" aria-labelledby="how-to-use">
         <h2 id="how-to-use">Using the files</h2>
         <ol>
