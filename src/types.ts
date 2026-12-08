@@ -166,6 +166,8 @@ export interface AnswerRecord {
 /** A completed session, persisted locally in the learner's browser. */
 export interface Attempt {
   id: string;
+  /** Question bank version the session was taken against. Missing on older records. */
+  bankVersion?: string;
   mode: AttemptMode;
   subjects: SubjectId[];
   startedAt: string;

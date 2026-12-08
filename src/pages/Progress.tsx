@@ -5,17 +5,19 @@ import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { getSubject } from '../data/subjects';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { scoreAttempt, summarizeHistory } from '../lib/progress';
+import { isCurrentAttempt, scoreAttempt, summarizeHistory } from '../lib/progress';
 import { firstName, useStudentName } from '../lib/profile';
 import { formatDuration } from '../lib/scoring';
 import { clearAttempts } from '../lib/storage';
 
 export default function Progress() {
   useDocumentTitle('Progress');
-  const { attempts, refresh } = useAttempts();
+  const { attempts: allAttempts, refresh } = useAttempts();
   const name = useStudentName();
   const [confirmClear, setConfirmClear] = useState(false);
 
+  const attempts = useMemo(() => allAttempts.filter(isCurrentAttempt), [allAttempts]);
+  const earlierCount = allAttempts.length - attempts.length;
   const summary = useMemo(() => summarizeHistory(attempts), [attempts]);
   const scored = useMemo(() => attempts.map((attempt) => ({ attempt, ...scoreAttempt(attempt) })), [attempts]);
   const recent = scored.slice(0, 12);
@@ -83,6 +85,13 @@ export default function Progress() {
           )
         }
       />
+
+      {earlierCount > 0 && (
+        <p className="small muted">
+          {earlierCount === 1 ? '1 earlier session is' : `${earlierCount} earlier sessions are`} not included, because
+          those questions have since been rebuilt. They stay on this device until you clear progress.
+        </p>
+      )}
 
       <section className="kpi-grid" aria-label="Summary">
         <Kpi label="Sessions" value={String(summary.attemptCount)} />

@@ -1,3 +1,4 @@
+import { BANK_VERSION } from '../data/blueprint';
 import { QUESTIONS } from '../data/questions';
 import type { Attempt, Question } from '../types';
 import { estimateTotal, scoreAnswers, type ScoreSummary, type TopicScore } from './scoring';
@@ -37,8 +38,17 @@ export interface HistorySummary {
   topics: TopicScore[];
 }
 
-/** Aggregates all saved attempts into the figures shown on the Progress screen. */
-export function summarizeHistory(attempts: readonly Attempt[], bank: readonly Question[] = QUESTIONS): HistorySummary {
+/** True when a saved session was taken against the current question bank. */
+export function isCurrentAttempt(attempt: Attempt): boolean {
+  return attempt.bankVersion === BANK_VERSION;
+}
+
+/**
+ * Aggregates the saved attempts from the current question bank into the figures
+ * shown on the Progress screen. Earlier sessions are kept in storage but skipped here.
+ */
+export function summarizeHistory(allAttempts: readonly Attempt[], bank: readonly Question[] = QUESTIONS): HistorySummary {
+  const attempts = allAttempts.filter(isCurrentAttempt);
   const pooled = new Map<string, TopicScore>();
   let questionsAnswered = 0;
   let totalSeconds = 0;

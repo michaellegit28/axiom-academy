@@ -1,4 +1,5 @@
 import type { Attempt, AttemptMode, Question, SubjectId } from '../types';
+import { BANK_VERSION } from '../data/blueprint';
 import { newId } from './storage';
 
 interface CreateAttemptInput {
@@ -25,6 +26,7 @@ export function createAttempt({
 }: CreateAttemptInput): Attempt {
   return {
     id: newId(mode),
+    bankVersion: BANK_VERSION,
     mode,
     subjects: [...new Set(subjects)],
     startedAt,
