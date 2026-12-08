@@ -5,6 +5,7 @@ import { QUESTIONS } from '../data/questions';
 import { GEN_MOCK_COUNT } from '../data/blueprint';
 import { SUBJECTS } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { topicSlug } from '../lib/study';
 import type { Subject } from '../types';
 
 function topicsFor(subject: Subject): string[] {
@@ -41,8 +42,10 @@ export default function Subjects() {
               <p className="muted">{subject.tagline}</p>
               <ul className="chip-list" aria-label={`${subject.name} topics`}>
                 {topics.map((topic) => (
-                  <li key={topic} className="chip">
-                    {topic}
+                  <li key={topic}>
+                    <Link to={`/study/${subject.id}/${topicSlug(topic)}`} className="chip chip--link">
+                      {topic}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -50,9 +53,14 @@ export default function Subjects() {
                 <span className="small muted">
                   {GEN_MOCK_COUNT} Gen Mocks · {count} questions
                 </span>
-                <Link to={`/practice/${subject.id}`} className="btn btn--primary btn--sm">
-                  Practise <Icon name="arrow-right" size={14} />
-                </Link>
+                <div className="subject-card__actions">
+                  <Link to={`/study?subject=${subject.id}`} className="btn btn--ghost btn--sm">
+                    Study topics
+                  </Link>
+                  <Link to={`/practice/${subject.id}`} className="btn btn--primary btn--sm">
+                    Practise <Icon name="arrow-right" size={14} />
+                  </Link>
+                </div>
               </div>
             </article>
           );

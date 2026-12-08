@@ -6,6 +6,8 @@ import { Layout } from './components/Layout';
 const Home = lazy(() => import('./pages/Home'));
 const Subjects = lazy(() => import('./pages/Subjects'));
 const Practice = lazy(() => import('./pages/Practice'));
+const Study = lazy(() => import('./pages/Study'));
+const StudyTopic = lazy(() => import('./pages/StudyTopic'));
 const ExamSetup = lazy(() => import('./pages/ExamSetup'));
 const ExamRunner = lazy(() => import('./pages/ExamRunner'));
 const Results = lazy(() => import('./pages/Results'));
@@ -33,6 +35,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="subjects" element={<Subjects />} />
           <Route path="practice/:subjectId" element={<Practice />} />
+          <Route path="study" element={<Study />} />
+          <Route path="study/:subjectId/:topicSlug" element={<StudyTopic />} />
           <Route path="exam" element={<ExamSetup />} />
           <Route path="results/:attemptId" element={<Results />} />
           <Route path="progress" element={<Progress />} />

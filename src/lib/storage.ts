@@ -52,7 +52,8 @@ function isAttempt(value: unknown): value is Attempt {
   const v = value as Record<string, unknown>;
   return (
     typeof v.id === 'string' &&
-    (v.mode === 'practice' || v.mode === 'mock') &&
+    (v.mode === 'practice' || v.mode === 'topic' || v.mode === 'mock') &&
+    (v.topic === undefined || typeof v.topic === 'string') &&
     Array.isArray(v.subjects) &&
     typeof v.startedAt === 'string' &&
     typeof v.finishedAt === 'string' &&

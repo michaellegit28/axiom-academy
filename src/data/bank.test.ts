@@ -177,3 +177,18 @@ describe('question bank integrity', () => {
     expect(letters.size).toBe(4);
   });
 });
+
+describe('answer keys checked by hand', () => {
+  // Each entry is a row that was wrong before and has been re-derived. The expected
+  // value is the correct option's text, so a future edit cannot quietly move it.
+  const CHECKED: Array<[string, string]> = [
+    ['che-m3-03', '35%'], // N in NH₄NO₃: 28 / 80
+    ['che-m5-03', '26.7%'], // S in MgSO₄: 32 / 120
+  ];
+
+  it.each(CHECKED)('%s keeps its checked correct option', (id, expected) => {
+    const question = QUESTIONS.find((q) => q.id === id);
+    expect(question).toBeDefined();
+    expect(question?.options[question.answerIndex]).toBe(expected);
+  });
+});

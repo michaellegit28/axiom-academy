@@ -5,10 +5,12 @@ import { QuestionCard } from '../components/QuestionCard';
 import { EmptyState, PageHeader, ProgressBar, ScoreRing } from '../components/ui';
 import { getSubject } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { sessionLabel } from '../lib/attempts';
 import { findQuestions, isCurrentAttempt } from '../lib/progress';
 import { firstName, useStudentName } from '../lib/profile';
 import { estimateSubjectScore, estimateTotal, formatDuration, scoreAnswers, type SubjectScore } from '../lib/scoring';
 import { getAttempt } from '../lib/storage';
+import { topicSlug } from '../lib/study';
 import type { Attempt, Question } from '../types';
 
 type ReviewFilter = 'all' | 'incorrect' | 'skipped' | 'correct';
@@ -90,7 +92,8 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
     correct: reviewItems.filter((i) => i.status === 'correct').length,
   };
 
-  const modeLabel = isMock ? 'Mock exam' : 'Practice session';
+  const modeLabel = sessionLabel(attempt);
+  const topicHref = attempt.topic ? `/study/${attempt.subjects[0]}/${topicSlug(attempt.topic)}` : null;
   const subjectNames = attempt.subjects.map((id) => getSubject(id)?.name ?? id).join(' · ');
   const headline = isMock ? `Your estimated JAMB score${name ? `, ${firstName(name)}` : ''}` : headlineFor(result.percent, name);
 
@@ -104,9 +107,16 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
           timeStyle: 'short',
         })}`}
         actions={
-          <Link to={isMock ? '/exam' : '/subjects'} className="btn btn--ghost">
-            {isMock ? 'New mock exam' : 'Practise more'} <Icon name="arrow-right" size={16} />
-          </Link>
+          <div className="results-actions">
+            {topicHref && attempt.topic && (
+              <Link to={topicHref} className="btn btn--ghost">
+                Study {attempt.topic} <Icon name="arrow-right" size={16} />
+              </Link>
+            )}
+            <Link to={isMock ? '/exam' : '/subjects'} className="btn btn--ghost">
+              {isMock ? 'New mock exam' : 'Practise more'} <Icon name="arrow-right" size={16} />
+            </Link>
+          </div>
         }
       />
 
@@ -188,8 +198,8 @@ function ResultsView({ attempt }: { attempt: Attempt }) {
                       {getSubject(topic.subject)?.name} · {topic.percent}% correct
                     </span>
                   </span>
-                  <Link to={`/practice/${topic.subject}`} className="link-arrow small">
-                    Practise
+                  <Link to={`/study/${topic.subject}/${topicSlug(topic.topic)}`} className="link-arrow small">
+                    Study topic
                   </Link>
                 </li>
               ))}
