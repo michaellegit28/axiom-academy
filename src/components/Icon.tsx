@@ -5,6 +5,7 @@ import type { ReactNode, SVGProps } from 'react';
  * default; pass a `label` to expose one to assistive technology.
  */
 const PATHS: Record<IconName, ReactNode> = {
+  grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
   home: <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   layers: (
     <>
@@ -110,6 +111,7 @@ export type IconName =
   | 'trash'
   | 'calc'
   | 'pencil'
+  | 'grid'
   | 'spark';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
