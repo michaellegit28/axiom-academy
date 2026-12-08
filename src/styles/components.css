@@ -1691,3 +1691,68 @@
     color-scheme: dark;
   }
 }
+
+/* Gen Mock picker: one dropdown per subject on the mock exam setup. */
+.gen-mock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md, 12px);
+  background: var(--surface);
+}
+
+.gen-mock-select {
+  min-height: 38px;
+  min-width: 9.5rem;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md, 12px);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gen-mock-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Gen Mock progress checklist on the Progress screen. */
+.gen-mock-progress {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.gen-mock-progress__subject {
+  margin: 0;
+}
+
+.gen-mock-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--s-2);
+}
+
+.gen-mock-checklist li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md, 12px);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.gen-mock-checklist .is-done {
+  color: var(--primary);
+  font-weight: 600;
+}

@@ -2,14 +2,14 @@ import type { Passage } from '../../types';
 import { build, type Row } from './author';
 
 /**
- * Use of English, set 4 of 5: 60 questions to the JAMB blueprint, with its own
+ * Use of English, Gen Mock 4 of 5: 60 questions to the JAMB blueprint, with its own
  * four passages. Original texts, not the prescribed JAMB reading.
  *
  *   Section A (25): comprehension 5, summary 5, cloze 10, reading text 5.
  *   Section B (25): sentence interpretation 5, antonyms 5, synonyms 5, basic grammar 10.
  *   Section C (10): vowels, consonants, rhymes and homophones, word stress, emphatic stress (two each).
  */
-export const ENGLISH_SET4_PASSAGES: readonly Passage[] = [
+export const ENGLISH_MOCK4_PASSAGES: readonly Passage[] = [
   {
     id: 'pass4-okada',
     title: 'Two Wheels and a Promise',
@@ -135,4 +135,4 @@ const ROWS: Row[] = [
   ['eng4-es-02', 'Emphatic stress', 'hard', '“He DID finish the report.” With stress on “did”, the speaker is:', ['stating that he finished a different report', 'denying that he finished the report', 'asking when the report was finished', 'emphasising that the report was completed'], 3, 'Stress on the auxiliary “did” emphasises that the action actually took place.'],
 ];
 
-export const ENGLISH_SET4_QUESTIONS = build('english', ROWS, 4);
+export const ENGLISH_MOCK4_QUESTIONS = build('english', ROWS, 4);

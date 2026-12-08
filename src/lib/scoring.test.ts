@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_BLUEPRINT, MOCK_ELECTIVE_COUNT, TOTAL_MAX_SCORE } from '../data/blueprint';
-import { QUESTIONS, englishSetQuestions } from '../data/questions';
+import { GEN_MOCK_COUNT, MOCK_BLUEPRINT, MOCK_ELECTIVE_COUNT, TOTAL_MAX_SCORE } from '../data/blueprint';
+import { QUESTIONS, mockQuestions } from '../data/questions';
 import type { AnswerRecord, Question, SubjectId } from '../types';
 import {
   buildMockPaper,
@@ -122,23 +122,36 @@ describe('buildMockPaper', () => {
     expect(paper.length).toBe(60 + 40 * MOCK_ELECTIVE_COUNT);
   });
 
-  it('uses only the chosen English set, with all 60 of its questions', () => {
-    for (let set = 1; set <= 5; set++) {
-      const paper = buildMockPaper(QUESTIONS, ['english', 'physics'], () => 0.5, set);
+  it('uses only the chosen English Gen Mock, with all 60 of its questions', () => {
+    for (let mock = 1; mock <= GEN_MOCK_COUNT; mock++) {
+      const paper = buildMockPaper(QUESTIONS, ['english', 'physics'], () => 0.5, { english: mock });
       const english = paper.filter((question) => question.subject === 'english');
-      expect(english, `set ${set}`).toHaveLength(MOCK_BLUEPRINT.english);
-      expect(english.every((question) => (question.set ?? 1) === set), `set ${set}`).toBe(true);
+      expect(english, `Gen Mock ${mock}`).toHaveLength(MOCK_BLUEPRINT.english);
+      expect(english.every((question) => (question.mock ?? 1) === mock), `Gen Mock ${mock}`).toBe(true);
     }
   });
 
-  it('defaults English to set 1 when no set is given', () => {
-    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.5);
-    expect(paper.every((question) => (question.set ?? 1) === 1)).toBe(true);
+  it('chooses each elective Gen Mock independently of English', () => {
+    const paper = buildMockPaper(QUESTIONS, ['english', 'physics', 'chemistry'], () => 0.5, {
+      english: 2,
+      physics: 4,
+      chemistry: 5,
+    });
+    const pick = (subject: SubjectId) => paper.filter((question) => question.subject === subject);
+    expect(pick('english').every((question) => (question.mock ?? 1) === 2)).toBe(true);
+    expect(pick('physics')).toHaveLength(MOCK_BLUEPRINT.physics);
+    expect(pick('physics').every((question) => (question.mock ?? 1) === 4)).toBe(true);
+    expect(pick('chemistry').every((question) => (question.mock ?? 1) === 5)).toBe(true);
+  });
+
+  it('defaults every subject to Gen Mock 1 when no mocks are given', () => {
+    const paper = buildMockPaper(QUESTIONS, ['english', 'mathematics'], () => 0.5);
+    expect(paper.every((question) => (question.mock ?? 1) === 1)).toBe(true);
   });
 
   it('keeps English in bank order so reading passages stay together', () => {
-    const english = englishSetQuestions(2).map((question) => question.id);
-    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.42, 2);
+    const english = mockQuestions('english', 2).map((question) => question.id);
+    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.42, { english: 2 });
     expect(paper.map((question) => question.id)).toEqual(english);
   });
 });

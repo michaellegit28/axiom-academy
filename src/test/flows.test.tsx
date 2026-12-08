@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { STORAGE_KEYS, loadAttempts } from '../lib/storage';
-import { englishSetQuestions } from '../data/questions';
+import { mockQuestions } from '../data/questions';
 
 function renderAt(path: string) {
   return render(
@@ -80,10 +80,11 @@ describe('mock exam flow', () => {
   });
 });
 
-describe('English sets', () => {
-  it('builds the mock exam from the English set the student picks', async () => {
+describe('Gen Mock selection', () => {
+  it('builds the mock exam from the English Gen Mock the student picks', async () => {
     renderAt('/exam');
-    fireEvent.click(await screen.findByRole('button', { name: /^set 4$/i }));
+    const english = await screen.findByRole('combobox', { name: /gen mock for english/i });
+    fireEvent.change(english, { target: { value: '4' } });
     fireEvent.click(screen.getByRole('button', { name: /mathematics/i }));
     fireEvent.click(screen.getByRole('button', { name: /physics/i }));
     fireEvent.click(screen.getByRole('button', { name: /chemistry/i }));
@@ -91,28 +92,54 @@ describe('English sets', () => {
 
     await screen.findByRole('timer', { name: /time remaining/i });
     const draft = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.mockDraft) ?? '{}') as {
-      englishSet: number;
+      mocks: Record<string, number>;
       questionIds: string[];
     };
-    expect(draft.englishSet).toBe(4);
-    const set4 = new Set(englishSetQuestions(4).map((question) => question.id));
-    const englishIds = draft.questionIds.filter((id) => set4.has(id));
+    expect(draft.mocks.english).toBe(4);
+    const englishGenMock4 = new Set(mockQuestions('english', 4).map((question) => question.id));
+    const englishIds = draft.questionIds.filter((id) => englishGenMock4.has(id));
     expect(englishIds).toHaveLength(60);
     expect(draft.questionIds).toHaveLength(180);
   });
 
-  it('practises only the English set the student picks', async () => {
+  it('lets each elective have its own Gen Mock', async () => {
+    renderAt('/exam');
+    fireEvent.click(await screen.findByRole('button', { name: /mathematics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /physics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /chemistry/i }));
+    fireEvent.change(await screen.findByRole('combobox', { name: /gen mock for physics/i }), { target: { value: '3' } });
+    fireEvent.change(screen.getByRole('combobox', { name: /gen mock for chemistry/i }), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: /^start mock exam$/i }));
+
+    await screen.findByRole('timer', { name: /time remaining/i });
+    const draft = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.mockDraft) ?? '{}') as {
+      mocks: Record<string, number>;
+    };
+    expect(draft.mocks).toMatchObject({ english: 1, physics: 3, chemistry: 5 });
+  });
+
+  it('practises only the Gen Mock the student picks', async () => {
     renderAt('/practice/english');
-    fireEvent.click(await screen.findByRole('button', { name: /^set 2$/i }));
+    fireEvent.change(await screen.findByRole('combobox', { name: /^gen mock$/i }), { target: { value: '2' } });
     fireEvent.click(await screen.findByRole('button', { name: /^start \d+ questions?$/i }));
     await screen.findByText(/Question 1 of/i);
 
     fireEvent.click(screen.getByRole('button', { name: /end & see results/i }));
     await waitFor(() => expect(loadAttempts()).toHaveLength(1));
     const [saved] = loadAttempts();
-    const set2 = new Set(englishSetQuestions(2).map((question) => question.id));
+    const mock2 = new Set(mockQuestions('english', 2).map((question) => question.id));
     expect(saved?.answers.length).toBeGreaterThan(0);
-    expect(saved?.answers.every((answer) => set2.has(answer.questionId))).toBe(true);
+    expect(saved?.answers.every((answer) => mock2.has(answer.questionId))).toBe(true);
+  });
+});
+
+describe('Gen Mock checklist', () => {
+  it('shows every subject’s five Gen Mocks on Progress, even before any session', async () => {
+    renderAt('/progress');
+    const checklist = await screen.findByRole('list', { name: /english.*gen mocks/i });
+    expect(within(checklist).getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getByRole('list', { name: /physics gen mocks/i })).toBeTruthy();
+    expect(screen.getAllByText(/0 of 5 complete/i)).toHaveLength(5);
   });
 });
 
