@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { STORAGE_KEYS, loadAttempts } from '../lib/storage';
+import { englishSetQuestions } from '../data/questions';
 
 function renderAt(path: string) {
   return render(
@@ -76,6 +77,42 @@ describe('mock exam flow', () => {
     expect(saved?.mode).toBe('mock');
     expect(saved?.answers.some((a) => a.selected !== null)).toBe(true);
     expect(window.localStorage.getItem(STORAGE_KEYS.mockDraft)).toBeNull();
+  });
+});
+
+describe('English sets', () => {
+  it('builds the mock exam from the English set the student picks', async () => {
+    renderAt('/exam');
+    fireEvent.click(await screen.findByRole('button', { name: /^set 4$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /mathematics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /physics/i }));
+    fireEvent.click(screen.getByRole('button', { name: /chemistry/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^start mock exam$/i }));
+
+    await screen.findByRole('timer', { name: /time remaining/i });
+    const draft = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.mockDraft) ?? '{}') as {
+      englishSet: number;
+      questionIds: string[];
+    };
+    expect(draft.englishSet).toBe(4);
+    const set4 = new Set(englishSetQuestions(4).map((question) => question.id));
+    const englishIds = draft.questionIds.filter((id) => set4.has(id));
+    expect(englishIds).toHaveLength(60);
+    expect(draft.questionIds).toHaveLength(180);
+  });
+
+  it('practises only the English set the student picks', async () => {
+    renderAt('/practice/english');
+    fireEvent.click(await screen.findByRole('button', { name: /^set 2$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^start \d+ questions?$/i }));
+    await screen.findByText(/Question 1 of/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /end & see results/i }));
+    await waitFor(() => expect(loadAttempts()).toHaveLength(1));
+    const [saved] = loadAttempts();
+    const set2 = new Set(englishSetQuestions(2).map((question) => question.id));
+    expect(saved?.answers.length).toBeGreaterThan(0);
+    expect(saved?.answers.every((answer) => set2.has(answer.questionId))).toBe(true);
   });
 });
 

@@ -77,4 +77,4 @@ const ROWS: Row[] = [
   ['eng-es-02', 'Emphatic stress', 'hard', '“I DID finish the report,” she said. The stress on “did” shows that she is:', ['asking whether the report is finished', 'admitting that the report is late', 'describing when she started it', 'insisting that she completed the report'], 3, 'Stressing the auxiliary ‘did’ emphasises the statement, usually to contradict someone who doubts it.'],
 ];
 
-export const ENGLISH_QUESTIONS = build('english', ROWS);
+export const ENGLISH_QUESTIONS = build('english', ROWS, 1);

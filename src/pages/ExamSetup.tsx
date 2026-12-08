@@ -3,7 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/ui';
 import { QUESTIONS } from '../data/questions';
-import { COMPULSORY_SUBJECT, MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, MOCK_ELECTIVE_COUNT } from '../data/blueprint';
+import {
+  COMPULSORY_SUBJECT,
+  ENGLISH_SET_COUNT,
+  MOCK_BLUEPRINT,
+  MOCK_DURATION_MINUTES,
+  MOCK_ELECTIVE_COUNT,
+} from '../data/blueprint';
 import { SUBJECTS } from '../data/subjects';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { firstName, useStudentName } from '../lib/profile';
@@ -18,6 +24,7 @@ export default function ExamSetup() {
 
   const electives = useMemo(() => SUBJECTS.filter((s) => !s.compulsory), []);
   const [selected, setSelected] = useState<SubjectId[]>([]);
+  const [englishSet, setEnglishSet] = useState<number>(1);
   const [draft, setDraft] = useState<MockDraft | null>(() => loadMockDraft());
 
   const toggle = (id: SubjectId) =>
@@ -33,9 +40,10 @@ export default function ExamSetup() {
 
   const start = () => {
     if (!ready) return;
-    const paper = buildMockPaper(QUESTIONS, subjectsForExam);
+    const paper = buildMockPaper(QUESTIONS, subjectsForExam, Math.random, englishSet);
     const next: MockDraft = {
       subjects: subjectsForExam,
+      englishSet,
       questionIds: paper.map((q) => q.id),
       answers: {},
       flagged: [],
@@ -57,7 +65,7 @@ export default function ExamSetup() {
       <PageHeader
         eyebrow="Mock exam"
         title={name ? `Ready, ${firstName(name)}?` : 'Set up your mock exam'}
-        description={`The JAMB format: English (60 questions) plus three electives (40 questions each), 180 questions in ${MOCK_DURATION_MINUTES} minutes. Choose your electives to begin.`}
+        description={`The JAMB format: English (60 questions, one of five sets) plus three electives (40 questions each), 180 questions in ${MOCK_DURATION_MINUTES} minutes. Choose an English set and your electives to begin.`}
       />
 
       {draft && (
@@ -92,6 +100,24 @@ export default function ExamSetup() {
               <span className="small muted block">Compulsory · {MOCK_BLUEPRINT.english} questions</span>
             </span>
           </div>
+
+          <fieldset className="field-group">
+            <legend>English set</legend>
+            <div className="chip-picker" role="group" aria-label="English set">
+              {Array.from({ length: ENGLISH_SET_COUNT }, (_, index) => index + 1).map((set) => (
+                <button
+                  key={set}
+                  type="button"
+                  className={englishSet === set ? 'chip-option is-active' : 'chip-option'}
+                  aria-pressed={englishSet === set}
+                  onClick={() => setEnglishSet(set)}
+                >
+                  Set {set}
+                </button>
+              ))}
+            </div>
+            <p className="small muted">Each set is a full 60-question English paper. Set {englishSet} is selected.</p>
+          </fieldset>
 
           <p className="small muted">
             Choose exactly {MOCK_ELECTIVE_COUNT} electives ({selected.length} selected).

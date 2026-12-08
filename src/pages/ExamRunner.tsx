@@ -171,7 +171,10 @@ export default function ExamRunner() {
               aria-pressed={active}
               onClick={() => openSubject(subjectId)}
             >
-              <span>{getSubject(subjectId)?.name ?? subjectId}</span>
+              <span>
+                {getSubject(subjectId)?.name ?? subjectId}
+                {subjectId === 'english' ? ` · Set ${draft.englishSet}` : ''}
+              </span>
               <span className="exam__subject-count">
                 {stats.answered}/{stats.total}
               </span>

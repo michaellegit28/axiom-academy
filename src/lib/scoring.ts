@@ -117,18 +117,24 @@ export function shuffle<T>(items: readonly T[], rng: () => number = Math.random)
 }
 
 /**
- * Builds a full-length mock paper from the JAMB blueprint. English keeps its
- * bank order so reading passages stay together. Other subjects are shuffled.
+ * Builds a full-length mock paper from the JAMB blueprint. English uses one
+ * chosen set (1 to 5) in bank order so reading passages stay together. Other
+ * subjects are shuffled.
  */
 export function buildMockPaper(
   bank: readonly Question[],
   subjects: readonly SubjectId[],
   rng: () => number = Math.random,
+  englishSet = 1,
 ): Question[] {
   return subjects.flatMap((subject) => {
-    const pool = bank.filter((q) => q.subject === subject);
-    if (subject === 'english') return pool;
-    return shuffle(pool, rng);
+    if (subject === 'english') {
+      return bank.filter((q) => q.subject === 'english' && (q.set ?? 1) === englishSet);
+    }
+    return shuffle(
+      bank.filter((q) => q.subject === subject),
+      rng,
+    );
   });
 }
 

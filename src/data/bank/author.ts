@@ -19,7 +19,7 @@ export type Row = [
   extra?: { passage?: string; diagram?: Diagram },
 ];
 
-export function build(subject: SubjectId, rows: Row[]): Question[] {
+export function build(subject: SubjectId, rows: Row[], set?: number): Question[] {
   return rows.map(([id, topic, difficulty, prompt, options, answerIndex, explanation, extra]) => {
     const question: Question = {
       id,
@@ -33,6 +33,7 @@ export function build(subject: SubjectId, rows: Row[]): Question[] {
       answerIndex,
       explanation,
     };
+    if (set !== undefined) question.set = set;
     if (extra?.passage) question.passageId = extra.passage;
     if (extra?.diagram) question.diagram = extra.diagram;
     return question;

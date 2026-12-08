@@ -144,6 +144,8 @@ export interface Question {
   difficulty: Difficulty;
   source: QuestionSource;
   reviewStatus: ReviewStatus;
+  /** English practice set, 1 to 5. Other subjects have no set. */
+  set?: number;
   /** Id of a shared passage shown alongside the question. */
   passageId?: string;
   diagram?: Diagram;
