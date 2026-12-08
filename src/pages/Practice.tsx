@@ -4,7 +4,8 @@ import { Calculator } from '../components/Calculator';
 import { EmptyState, PageHeader, ProgressBar } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { QuestionCard } from '../components/QuestionCard';
-import { QUESTIONS } from '../data/questions';
+import { QUESTIONS, englishSetOf } from '../data/questions';
+import { ENGLISH_SET_COUNT } from '../data/blueprint';
 import { getSubject } from '../data/subjects';
 import { useAttempts } from '../hooks/useAttemptStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -51,6 +52,8 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   );
 
   const [topic, setTopic] = useState<string>('all');
+  // English is published in five sets. Other subjects have no set.
+  const [englishSet, setEnglishSet] = useState<number>(1);
   // Kept as text so the learner can type freely; clamped to the pool when used.
   const [sizeText, setSizeText] = useState<string>('10');
   const [instant, setInstant] = useState(true);
@@ -64,8 +67,14 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
   } | null>(null);
 
   const pool = useMemo(
-    () => QUESTIONS.filter((q) => q.subject === subjectId && (topic === 'all' || q.topic === topic)),
-    [subjectId, topic],
+    () =>
+      QUESTIONS.filter(
+        (q) =>
+          q.subject === subjectId &&
+          (subjectId !== 'english' || englishSetOf(q) === englishSet) &&
+          (topic === 'all' || q.topic === topic),
+      ),
+    [subjectId, topic, englishSet],
   );
 
   const requested = Number.parseInt(sizeText, 10);
@@ -126,6 +135,26 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
         />
 
         <div className="setup card">
+          {subjectId === 'english' && (
+            <fieldset className="field-group">
+              <legend>English set</legend>
+              <div className="chip-picker" role="group" aria-label="English set">
+                {Array.from({ length: ENGLISH_SET_COUNT }, (_, index) => index + 1).map((set) => (
+                  <button
+                    key={set}
+                    type="button"
+                    className={englishSet === set ? 'chip-option is-active' : 'chip-option'}
+                    aria-pressed={englishSet === set}
+                    onClick={() => setEnglishSet(set)}
+                  >
+                    Set {set}
+                  </button>
+                ))}
+              </div>
+              <p className="small muted">Each set holds 60 English questions. Practise one set at a time.</p>
+            </fieldset>
+          )}
+
           <fieldset className="field-group">
             <legend>Topic</legend>
             <div className="chip-picker">

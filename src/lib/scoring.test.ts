@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MOCK_BLUEPRINT, MOCK_ELECTIVE_COUNT, TOTAL_MAX_SCORE } from '../data/blueprint';
-import { QUESTIONS } from '../data/questions';
+import { QUESTIONS, englishSetQuestions } from '../data/questions';
 import type { AnswerRecord, Question, SubjectId } from '../types';
 import {
   buildMockPaper,
@@ -122,9 +122,23 @@ describe('buildMockPaper', () => {
     expect(paper.length).toBe(60 + 40 * MOCK_ELECTIVE_COUNT);
   });
 
+  it('uses only the chosen English set, with all 60 of its questions', () => {
+    for (let set = 1; set <= 5; set++) {
+      const paper = buildMockPaper(QUESTIONS, ['english', 'physics'], () => 0.5, set);
+      const english = paper.filter((question) => question.subject === 'english');
+      expect(english, `set ${set}`).toHaveLength(MOCK_BLUEPRINT.english);
+      expect(english.every((question) => (question.set ?? 1) === set), `set ${set}`).toBe(true);
+    }
+  });
+
+  it('defaults English to set 1 when no set is given', () => {
+    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.5);
+    expect(paper.every((question) => (question.set ?? 1) === 1)).toBe(true);
+  });
+
   it('keeps English in bank order so reading passages stay together', () => {
-    const english = QUESTIONS.filter((question) => question.subject === 'english').map((question) => question.id);
-    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.42);
+    const english = englishSetQuestions(2).map((question) => question.id);
+    const paper = buildMockPaper(QUESTIONS, ['english'], () => 0.42, 2);
     expect(paper.map((question) => question.id)).toEqual(english);
   });
 });

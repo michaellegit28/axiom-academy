@@ -99,6 +99,8 @@ export interface MockDraft {
   /** Epoch milliseconds when the exam must end. Used instead of a countdown so reloads stay accurate. */
   endsAt: number;
   startedAt: string;
+  /** Which English set (1 to 5) the paper uses. Drafts saved before sets existed are set 1. */
+  englishSet: number;
 }
 
 export function loadMockDraft(): MockDraft | null {
@@ -122,6 +124,7 @@ export function loadMockDraft(): MockDraft | null {
       currentIndex: parsed.currentIndex,
       endsAt: parsed.endsAt,
       startedAt: parsed.startedAt ?? new Date().toISOString(),
+      englishSet: typeof parsed.englishSet === 'number' ? parsed.englishSet : 1,
     };
   } catch {
     return null;
