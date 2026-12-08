@@ -184,6 +184,8 @@ describe('answer keys checked by hand', () => {
   const CHECKED: Array<[string, string]> = [
     ['che-m3-03', '35%'], // N in NH₄NO₃: 28 / 80
     ['che-m5-03', '26.7%'], // S in MgSO₄: 32 / 120
+    ['che-m3-24', 'HCO₃⁻ and H₂CO₃'], // H₂O/OH⁻ is also a pair here, so it cannot be a distractor
+    ['bio-m2-20', '2 net ATP'], // glycolysis makes 4 ATP gross and 2 net
   ];
 
   it.each(CHECKED)('%s keeps its checked correct option', (id, expected) => {
