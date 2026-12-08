@@ -17,6 +17,8 @@ interface QuestionCardProps {
   /** When true, reveals the correct answer and explanation (practice mode). */
   revealAnswer?: boolean;
   disabled?: boolean;
+  /** Shows the subject, topic and count row. Screens with their own header turn it off. */
+  showMeta?: boolean;
 }
 
 export function QuestionCard({
@@ -27,6 +29,7 @@ export function QuestionCard({
   onSelect,
   revealAnswer = false,
   disabled = false,
+  showMeta = true,
 }: QuestionCardProps) {
   const promptId = useId();
   const subject = getSubject(question.subject);
@@ -35,13 +38,15 @@ export function QuestionCard({
 
   return (
     <article className="card question" aria-labelledby={promptId}>
-      <header className="question__meta">
-        <span className={`badge accent-${subject?.accent ?? 'emerald'}`}>{subject?.name ?? question.subject}</span>
-        <span className="badge badge--muted">{question.topic}</span>
-        <span className="question__count">
-          Question {position + 1} of {total}
-        </span>
-      </header>
+      {showMeta && (
+        <header className="question__meta">
+          <span className={`badge accent-${subject?.accent ?? 'emerald'}`}>{subject?.name ?? question.subject}</span>
+          <span className="badge badge--muted">{question.topic}</span>
+          <span className="question__count">
+            Question {position + 1} of {total}
+          </span>
+        </header>
+      )}
 
       {passage && <PassageBlock passage={passage} />}
 

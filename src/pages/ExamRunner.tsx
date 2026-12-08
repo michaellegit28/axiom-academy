@@ -15,11 +15,13 @@ import { findQuestions } from '../lib/progress';
 import { firstName, useStudentName } from '../lib/profile';
 import { formatDuration } from '../lib/scoring';
 import { clearMockDraft, loadMockDraft, saveMockDraft, type MockDraft } from '../lib/storage';
-import type { Question } from '../types';
+import type { Question, SubjectId } from '../types';
 
 /**
- * Full-screen mock exam. The countdown is derived from `endsAt`, so reloading
- * the page or a throttled background tab never shifts the clock.
+ * Full-screen mock exam, laid out like the JAMB CBT. Subjects are tabs, and each
+ * subject is numbered from 1 (1–60 for English, 1–40 for the electives). The
+ * countdown is derived from `endsAt`, so reloading the page or a throttled
+ * background tab never shifts the clock.
  */
 export default function ExamRunner() {
   useDocumentTitle('Mock exam in progress');
@@ -29,6 +31,7 @@ export default function ExamRunner() {
 
   const [draft, setDraft] = useState<MockDraft | null>(() => loadMockDraft());
   const [confirming, setConfirming] = useState(false);
+  const [navOpen, setNavOpen] = useState(true);
   const submittedRef = useRef(false);
 
   const questions: Question[] = useMemo(() => (draft ? findQuestions(draft.questionIds) : []), [draft]);
@@ -73,19 +76,29 @@ export default function ExamRunner() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [draft]);
 
-  const current = draft ? questions[draft.currentIndex] : undefined;
+  const currentIndex = draft?.currentIndex ?? 0;
+  const current = draft ? questions[currentIndex] : undefined;
   const selected = current && draft ? (draft.answers[current.id] ?? null) : null;
+
+  // The subject of the question on screen is the active tab. Its questions are
+  // the global indices that belong to that subject, in paper order.
+  const activeSubjectId: SubjectId | undefined = current?.subject ?? draft?.subjects[0];
+  const subjectIndices = activeSubjectId
+    ? questions.flatMap((question, index) => (question.subject === activeSubjectId ? [index] : []))
+    : [];
+  const localPosition = Math.max(0, subjectIndices.indexOf(currentIndex));
 
   const select = (option: number) => {
     if (!draft || !current) return;
     persist({ ...draft, answers: { ...draft.answers, [current.id]: option } });
   };
 
+  // Moves only within the active subject, as in the JAMB CBT.
   const move = (delta: number) => {
     if (!draft) return;
-    const next = draft.currentIndex + delta;
-    if (next < 0 || next >= questions.length) return;
-    persist({ ...draft, currentIndex: next });
+    const target = subjectIndices[subjectIndices.indexOf(draft.currentIndex) + delta];
+    if (target === undefined) return;
+    persist({ ...draft, currentIndex: target });
   };
 
   const toggleFlag = () => {
@@ -110,20 +123,25 @@ export default function ExamRunner() {
     return <Navigate to="/exam" replace />;
   }
 
-  const answeredCount = Object.values(draft.answers).filter((v) => v !== null && v !== undefined).length;
+  const isAnswered = (questionId: string) => draft.answers[questionId] !== undefined && draft.answers[questionId] !== null;
+  const answeredCount = questions.filter((question) => isAnswered(question.id)).length;
   const unansweredCount = questions.length - answeredCount;
   const flaggedCount = draft.flagged.length;
   const timerTone = remainingSeconds <= 300 ? 'is-danger' : remainingSeconds <= 900 ? 'is-warning' : '';
-  const subjectNames = draft.subjects.map((id) => getSubject(id)?.name ?? id).join(' · ');
+  const answeredInSubject = subjectIndices.filter((index) => {
+    const question = questions[index];
+    return question !== undefined && isAnswered(question.id);
+  }).length;
 
-  // Group the navigator by subject while keeping the global question number.
-  const groups = draft.subjects.map((subjectId) => ({
-    subjectId,
-    name: getSubject(subjectId)?.name ?? subjectId,
-    items: questions
-      .map((question, index) => ({ question, index }))
-      .filter((item) => item.question.subject === subjectId),
-  }));
+  const subjectStats = (subjectId: SubjectId) => {
+    const items = questions.filter((question) => question.subject === subjectId);
+    return { total: items.length, answered: items.filter((question) => isAnswered(question.id)).length };
+  };
+
+  const openSubject = (subjectId: SubjectId) => {
+    const first = questions.findIndex((question) => question.subject === subjectId);
+    if (first >= 0) persist({ ...draft, currentIndex: first });
+  };
 
   return (
     <div className="exam">
@@ -131,7 +149,6 @@ export default function ExamRunner() {
         <Brand compact />
         <div className="exam__title">
           <span className="small muted">{name ? `${firstName(name)}’s mock exam` : 'Mock exam'}</span>
-          <span>{subjectNames}</span>
         </div>
         <div className={`exam__timer ${timerTone}`} role="timer" aria-label="Time remaining">
           <Icon name="timer" size={18} />
@@ -142,69 +159,115 @@ export default function ExamRunner() {
         </button>
       </header>
 
+      <nav className="exam__subjects" aria-label="Subjects">
+        {draft.subjects.map((subjectId) => {
+          const stats = subjectStats(subjectId);
+          const active = subjectId === activeSubjectId;
+          return (
+            <button
+              key={subjectId}
+              type="button"
+              className="exam__subject"
+              aria-pressed={active}
+              onClick={() => openSubject(subjectId)}
+            >
+              <span>{getSubject(subjectId)?.name ?? subjectId}</span>
+              <span className="exam__subject-count">
+                {stats.answered}/{stats.total}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
       <ProgressBar value={(answeredCount / Math.max(1, questions.length)) * 100} label="Answered questions" />
 
       <div className="exam__body">
         <aside className="exam__nav card" aria-label="Question navigator">
-          <div className="exam__nav-stats small">
-            <span>
-              <strong>{answeredCount}</strong> answered
+          <div className="exam__nav-head">
+            <span className="exam__nav-title">
+              <Icon name="grid" size={16} /> Question navigator
             </span>
-            <span>
-              <strong>{flaggedCount}</strong> flagged
-            </span>
-            <span>
-              <strong>{unansweredCount}</strong> left
-            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              aria-expanded={navOpen}
+              aria-controls="exam-navigator"
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              {navOpen ? 'Hide' : 'Show'}
+            </button>
           </div>
 
-          {groups.map((group) => (
-            <div key={group.subjectId} className="exam__nav-group">
-              <p className="eyebrow">{group.name}</p>
+          {navOpen && (
+            <div id="exam-navigator">
+              <div className="exam__nav-stats small">
+                <span>
+                  <strong>{answeredCount}</strong> answered
+                </span>
+                <span>
+                  <strong>{flaggedCount}</strong> flagged
+                </span>
+                <span>
+                  <strong>{unansweredCount}</strong> left
+                </span>
+              </div>
+
               <div className="exam__grid">
-                {group.items.map(({ question, index }) => {
+                {subjectIndices.map((index, position) => {
+                  const question = questions[index];
+                  if (!question) return null;
                   const isCurrent = index === draft.currentIndex;
-                  const isAnswered = draft.answers[question.id] !== undefined && draft.answers[question.id] !== null;
-                  const isFlagged = draft.flagged.includes(question.id);
+                  const answered = isAnswered(question.id);
+                  const flagged = draft.flagged.includes(question.id);
                   const classes = ['qbtn'];
                   if (isCurrent) classes.push('is-current');
-                  if (isAnswered) classes.push('is-answered');
-                  if (isFlagged) classes.push('is-flagged');
+                  if (answered) classes.push('is-answered');
+                  if (flagged) classes.push('is-flagged');
                   return (
                     <button
                       key={question.id}
                       type="button"
                       className={classes.join(' ')}
                       aria-current={isCurrent ? 'step' : undefined}
-                      aria-label={`Question ${index + 1}${isAnswered ? ', answered' : ', unanswered'}${isFlagged ? ', flagged' : ''}`}
+                      aria-label={`Question ${position + 1} of ${subjectIndices.length}${answered ? ', answered' : ', unanswered'}${flagged ? ', flagged' : ''}`}
                       onClick={() => persist({ ...draft, currentIndex: index })}
                     >
-                      {index + 1}
+                      {position + 1}
                     </button>
                   );
                 })}
               </div>
-            </div>
-          ))}
 
-          <p className="small muted kbd-hint">Keys: 1–4 or A–D · ← → move · F flag</p>
+              <p className="small muted kbd-hint">Keys: 1–4 or A–D · ← → move · F flag</p>
+            </div>
+          )}
         </aside>
 
         <section className="exam__main">
+          <div className="exam__status">
+            <span className="small">
+              <strong>Question {localPosition + 1}</strong> of {subjectIndices.length}
+              {current && <span className="muted"> · {current.topic}</span>}
+            </span>
+            <span className="small muted">{answeredInSubject} answered</span>
+          </div>
+
           {current && (
             <QuestionCard
               key={current.id}
               question={current}
-              position={draft.currentIndex}
-              total={questions.length}
+              position={localPosition}
+              total={subjectIndices.length}
               selected={selected}
               onSelect={select}
               revealAnswer={false}
+              showMeta={false}
             />
           )}
 
           <div className="exam__controls">
-            <button type="button" className="btn btn--ghost" onClick={() => move(-1)} disabled={draft.currentIndex === 0}>
+            <button type="button" className="btn btn--ghost" onClick={() => move(-1)} disabled={localPosition === 0}>
               <Icon name="arrow-left" size={16} /> Previous
             </button>
             <button
@@ -219,7 +282,7 @@ export default function ExamRunner() {
               type="button"
               className="btn btn--primary"
               onClick={() => move(1)}
-              disabled={draft.currentIndex >= questions.length - 1}
+              disabled={localPosition >= subjectIndices.length - 1}
             >
               Next <Icon name="arrow-right" size={16} />
             </button>

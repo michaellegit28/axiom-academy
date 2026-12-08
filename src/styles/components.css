@@ -1068,8 +1068,8 @@
 
 .exam__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 8px;
 }
 
 .qbtn {
@@ -1126,6 +1126,108 @@
   justify-content: space-between;
   gap: var(--s-3);
   flex-wrap: wrap;
+}
+
+/* JAMB CBT layout: subject tabs, numbered questions, flat option rows. */
+.exam__subjects {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.exam__subjects::-webkit-scrollbar {
+  display: none;
+}
+
+.exam__subject {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.exam__subject:hover {
+  border-color: var(--border-strong);
+}
+
+.exam__subject[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-brand);
+}
+
+.exam__subject-count {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.exam__status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam__nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+
+.exam__nav-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+.exam .question.card {
+  padding: 0;
+  gap: var(--s-4);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.exam .question__prompt {
+  font-size: var(--text-lg);
+}
+
+.exam .option {
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface-2);
+  border-color: var(--border);
+  border-radius: var(--r-md);
+}
+
+.exam .option:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.exam .option__letter {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 .modal-backdrop {
@@ -1507,10 +1609,11 @@
   .exam__nav {
     position: static;
     max-height: none;
+    order: 2;
   }
 
-  .exam__grid {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+  .exam__main {
+    order: 1;
   }
 
   .kpi-grid {
