@@ -273,7 +273,17 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
     country: 'South Africa',
     exam: 'National Senior Certificate (NSC)',
     checked: '2026-12-16',
-    sources: [{ label: 'DBE statement on 2027 registration', url: 'https://x.com/DBE_SA/status/2109635987978526820' }],
+    sources: [
+      { label: 'DBE statement on 2027 registration', url: 'https://x.com/DBE_SA/status/2109635987978526820' },
+      {
+        label: 'DBE past papers: 2026 May/June',
+        url: 'https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/2026MayJuneExamPapers.aspx',
+      },
+      {
+        label: 'DBE past papers: 2025 November',
+        url: 'https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/2025NovemberExamPapers.aspx',
+      },
+    ],
     events: [
       {
         id: 'za-reg',
