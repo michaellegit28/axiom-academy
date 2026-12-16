@@ -66,6 +66,29 @@ export default function Subjects() {
           );
         })}
       </div>
+
+      <section className="card stack" aria-labelledby="dbe-heading">
+        <div className="stack-sm">
+          <h2 id="dbe-heading" className="subject-card__title">DBE NSC Mathematics</h2>
+          <p className="muted">
+            Original problems in the style of the National Senior Certificate Mathematics papers, with worked answers. The
+            official past papers are published by the Department of Basic Education.
+          </p>
+        </div>
+        <div className="subject-card__actions">
+          <Link to="/practice/dbe/mathematics" className="btn btn--primary btn--sm">
+            Practise DBE Mathematics <Icon name="arrow-right" size={14} />
+          </Link>
+          <a
+            href="https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/NSCPastExaminationpapers.aspx"
+            className="btn btn--ghost btn--sm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official DBE papers
+          </a>
+        </div>
+      </section>
     </div>
   );
 }

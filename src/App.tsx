@@ -6,6 +6,7 @@ import { Layout } from './components/Layout';
 const Home = lazy(() => import('./pages/Home'));
 const Subjects = lazy(() => import('./pages/Subjects'));
 const Practice = lazy(() => import('./pages/Practice'));
+const DbePractice = lazy(() => import('./pages/DbePractice'));
 const Study = lazy(() => import('./pages/Study'));
 const TopicLesson = lazy(() => import('./pages/TopicLesson'));
 const StudyTopic = lazy(() => import('./pages/StudyTopic'));
@@ -37,6 +38,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="subjects" element={<Subjects />} />
+          <Route path="practice/dbe/mathematics" element={<DbePractice />} />
           <Route path="practice/:subjectId" element={<Practice />} />
           <Route path="study" element={<Study />} />
           <Route path="study/:subjectId/:topicSlug" element={<TopicLesson />} />
