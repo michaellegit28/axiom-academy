@@ -1,4 +1,5 @@
 import { Icon } from '../components/Icon';
+import { QuasarsTeam } from '../components/QuasarsTeam';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { PageHeader } from '../components/ui';
 import { MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, SUBJECT_MAX_SCORE, TOTAL_MAX_SCORE } from '../data/blueprint';
@@ -145,6 +146,8 @@ export default function About() {
           </li>
         </ul>
       </section>
+
+      <QuasarsTeam />
 
       <section className="card stack-md notice" aria-labelledby="affiliation-title">
         <h2 id="affiliation-title" className="section-title">
