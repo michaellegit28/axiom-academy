@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   mockDraft: `${PREFIX}.mock-draft`,
   theme: `${PREFIX}.theme`,
   name: `${PREFIX}.name`,
+  starfield: `${PREFIX}.starfield`,
 } as const;
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -152,6 +153,21 @@ export function saveTheme(theme: ThemePreference): void {
 }
 
 /** The student's name as typed, or null when none has been saved. */
+/**
+ * Whether the space particles are shown. When the learner has not chosen, the
+ * fallback decides (off for people who ask the device for reduced motion).
+ */
+export function loadStarfield(fallback: boolean): boolean {
+  const raw = read(STORAGE_KEYS.starfield);
+  if (raw === 'on') return true;
+  if (raw === 'off') return false;
+  return fallback;
+}
+
+export function saveStarfield(on: boolean): void {
+  write(STORAGE_KEYS.starfield, on ? 'on' : 'off');
+}
+
 export function readName(): string | null {
   const raw = read(STORAGE_KEYS.name);
   return raw && raw.trim().length > 0 ? raw : null;

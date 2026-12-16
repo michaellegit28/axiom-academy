@@ -5,6 +5,8 @@ import { PageHeader } from '../components/ui';
 import { MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, SUBJECT_MAX_SCORE, TOTAL_MAX_SCORE } from '../data/blueprint';
 import { QUESTIONS } from '../data/questions';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useStarfield } from '../hooks/useStarfield';
+import { requestTiltAccess } from '../lib/motion';
 
 const PLANNED: { title: string; body: string; status?: string }[] = [
   {
@@ -56,6 +58,13 @@ const STEPS = [
 export default function About() {
   useDocumentTitle('About');
   const totalItems = Object.values(MOCK_BLUEPRINT).reduce((sum, n) => sum + n, 0);
+  const { enabled: starfieldOn, choose: chooseStarfield } = useStarfield();
+
+  const toggleStarfield = (on: boolean) => {
+    // Ask for tilt access straight away, while the tap that turned it on is still live.
+    if (on) void requestTiltAccess();
+    chooseStarfield(on);
+  };
 
   return (
     <div className="container stack-xl prose-width">
@@ -71,6 +80,16 @@ export default function About() {
         </h2>
         <p className="small muted">Choose light or dark, or match your device.</p>
         <ThemeSwitch />
+        <label className="switch">
+          <input type="checkbox" checked={starfieldOn} onChange={(event) => toggleStarfield(event.target.checked)} />
+          <span className="switch__track" aria-hidden="true" />
+          <span>
+            <strong>Space particles</strong>
+            <span className="muted small block">
+              Tiny particles drift behind the page and follow the tilt of your phone. Turn them off to keep the page still.
+            </span>
+          </span>
+        </label>
       </section>
 
       <section className="stack-md" aria-labelledby="how-title">
