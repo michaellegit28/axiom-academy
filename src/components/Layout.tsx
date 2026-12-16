@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useStarfield } from '../hooks/useStarfield';
 import { useTheme } from '../hooks/useTheme';
 import { firstName, useStudentName } from '../lib/profile';
 import { Brand } from './Brand';
+import { Starfield } from './Starfield';
 import { Icon, type IconName } from './Icon';
 import { NameDialog } from './NameDialog';
 import { ShareButton } from './ShareButton';
@@ -59,6 +61,7 @@ export function Layout() {
   const location = useLocation();
   const [nameOpen, setNameOpen] = useState(false);
   const closeName = useCallback(() => setNameOpen(false), []);
+  const { enabled: starfieldOn } = useStarfield();
 
   // Reset scroll on every route change, as an app screen does.
   useEffect(() => {
@@ -67,6 +70,7 @@ export function Layout() {
 
   return (
     <div className="app">
+      {starfieldOn && <Starfield />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
