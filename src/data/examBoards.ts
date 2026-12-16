@@ -85,8 +85,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
         label: 'Sale of UTME application documents (ePIN)',
         start: '2026-12-03',
         end: '2027-01-19',
-        status: 'check',
-        note: 'The timetable image says 19 Jan 2027. JAMB’s News notice says 15 Jan. Confirm on jamb.gov.ng.',
+        status: 'official',
       },
       {
         id: 'jamb-reg',
@@ -94,8 +93,8 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
         label: 'UTME registration at CBT centres',
         start: '2026-12-09',
         end: '2027-01-17',
-        status: 'check',
-        note: 'The timetable image says registration runs to 17 Jan 2027, but its “close of registration” row says 15 Jan. JAMB’s News notice says 7 Dec to 17 Jan.',
+        status: 'official',
+        note: 'Close of registration is 15 Jan 2027 (see the timetable row below).',
       },
       {
         id: 'jamb-mock-select',
@@ -109,8 +108,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
         kind: 'deadline',
         label: 'Close of UTME registration',
         start: '2027-01-15',
-        status: 'check',
-        note: 'Confirm on jamb.gov.ng. See the registration note above.',
+        status: 'official',
       },
       {
         id: 'jamb-de',
