@@ -13,7 +13,8 @@
  */
 
 export type DateStatus = 'official' | 'check' | 'proposed' | 'pending';
-export type EventKind = 'registration' | 'mock' | 'exam' | 'results' | 'update';
+/** registration: a window with an opening and a closing day. deadline: a single closing day. */
+export type EventKind = 'registration' | 'deadline' | 'mock' | 'exam' | 'results' | 'update';
 
 export interface ExamEvent {
   id: string;
@@ -85,30 +86,31 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
         start: '2026-12-03',
         end: '2027-01-19',
         status: 'check',
-        note: 'JAMB’s News notice gives 3 Dec 2026 – 15 Jan 2027. Confirm on jamb.gov.ng.',
+        note: 'The timetable image says 19 Jan 2027. JAMB’s News notice says 15 Jan. Confirm on jamb.gov.ng.',
       },
       {
-        id: 'jamb-reg-open',
+        id: 'jamb-reg',
         kind: 'registration',
-        label: 'UTME registration at CBT centres opens',
+        label: 'UTME registration at CBT centres',
         start: '2026-12-09',
+        end: '2027-01-17',
         status: 'check',
-        note: 'JAMB’s News notice gives 7 Dec 2026.',
+        note: 'The timetable image says registration runs to 17 Jan 2027, but its “close of registration” row says 15 Jan. JAMB’s News notice says 7 Dec to 17 Jan.',
       },
       {
         id: 'jamb-mock-select',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Close of mock exam selection',
         start: '2026-12-20',
         status: 'official',
       },
       {
         id: 'jamb-reg-close',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Close of UTME registration',
         start: '2027-01-15',
         status: 'check',
-        note: 'JAMB’s News notice gives 17 Jan 2027. Confirm on jamb.gov.ng.',
+        note: 'Confirm on jamb.gov.ng. See the registration note above.',
       },
       {
         id: 'jamb-de',
@@ -148,7 +150,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
     events: [
       {
         id: 'neco-reg',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Registration through your school closes',
         start: '2027-02-26',
         status: 'official',
@@ -177,7 +179,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
     events: [
       {
         id: 'waec-offline',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Offline registration closes',
         start: '2026-12-22',
         status: 'official',
@@ -185,7 +187,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
       },
       {
         id: 'waec-online',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Online registration closes',
         start: '2027-01-22',
         status: 'official',
@@ -285,7 +287,7 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
       },
       {
         id: 'za-reg',
-        kind: 'registration',
+        kind: 'deadline',
         label: 'Registration for May/June 2027 closes',
         start: '2027-02-05',
         status: 'official',
