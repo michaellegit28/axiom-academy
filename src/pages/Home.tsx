@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { EmptyState } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { QuasarsStrip } from '../components/QuasarsTeam';
+import { NextKeyDateCard } from '../components/KeyDates';
+import { useNow } from '../hooks/useNow';
 import { ShareButton } from '../components/ShareButton';
 import { NameForm } from '../components/NameForm';
 import { QUESTIONS } from '../data/questions';
@@ -18,6 +20,7 @@ export default function Home() {
   const { attempts } = useAttempts();
   const draft = useMemo(() => loadMockDraft(), []);
   const name = useStudentName();
+  const now = useNow(60_000);
   const summary = useMemo(() => summarizeHistory(attempts), [attempts]);
   // Only suggest a topic that genuinely needs work.
   const focusTopic = summary.topics.find((topic) => topic.percent < 70);
@@ -116,6 +119,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <NextKeyDateCard now={now} />
 
       <QuasarsStrip />
 
