@@ -10,6 +10,7 @@ const Study = lazy(() => import('./pages/Study'));
 const TopicLesson = lazy(() => import('./pages/TopicLesson'));
 const StudyTopic = lazy(() => import('./pages/StudyTopic'));
 const Downloads = lazy(() => import('./pages/Downloads'));
+const ExamDates = lazy(() => import('./pages/ExamDates'));
 const ExamSetup = lazy(() => import('./pages/ExamSetup'));
 const ExamRunner = lazy(() => import('./pages/ExamRunner'));
 const Results = lazy(() => import('./pages/Results'));
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="study/:subjectId/:topicSlug" element={<TopicLesson />} />
           <Route path="study/:subjectId/:topicSlug/practise" element={<StudyTopic />} />
           <Route path="downloads" element={<Downloads />} />
+          <Route path="dates" element={<ExamDates />} />
           <Route path="exam" element={<ExamSetup />} />
           <Route path="results/:attemptId" element={<Results />} />
           <Route path="progress" element={<Progress />} />
