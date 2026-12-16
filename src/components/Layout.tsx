@@ -73,6 +73,23 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar__inner">
           <Brand compact />
+          {/* Website navigation for tablets and desktops. Phones use the bottom bar below. */}
+          <nav className="topnav" aria-label="Site">
+            <ul className="topnav__list">
+              {TABS.map((tab) => (
+                <li key={tab.to}>
+                  <NavLink to={tab.to} end={tab.end} className="topnav__link">
+                    {tab.label}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <NavLink to="/about" className="topnav__link">
+                  About
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
           <div className="topbar__actions">
             <NameChip onOpen={() => setNameOpen(true)} />
             <ThemeToggle />
@@ -83,7 +100,7 @@ export function Layout() {
       <main id="main" className="site-main" tabIndex={-1}>
         <Outlet />
         <p className="app-note small muted">
-          Gen 300+ is an independent study aid, not affiliated with JAMB. Your name and progress stay in this browser.{' '}
+          The Quasars are in collaboration with Gen 300+. Gen 300+ is an independent study aid, not affiliated with JAMB.{' '}
           <NavLink to="/about">About and privacy</NavLink>
         </p>
       </main>

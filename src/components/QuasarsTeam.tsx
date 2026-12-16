@@ -1,8 +1,13 @@
+import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
 
 export const TEAM_NAME = 'The Quasars';
 export const TEAM_WEBSITE = 'https://michaellegit28.github.io/axiom-academy';
 export const TEAM_CONTACT_URL = 'https://t.me/novahenry78';
+
+export const COLLABORATION_NOTE = 'The Quasars are in collaboration with Gen 300+.';
+export const TEMPORARY_SITE_NOTE =
+  'This website is a temporary study site for students, and for students on our wait-list for the main project.';
 
 interface Member {
   nickname: string;
@@ -11,7 +16,7 @@ interface Member {
   responsibilities: string;
 }
 
-const MEMBERS: readonly Member[] = [
+export const MEMBERS: readonly Member[] = [
   {
     nickname: 'Michael Fortune',
     spaceTitle: 'The Architect',
@@ -47,11 +52,6 @@ const MEMBERS: readonly Member[] = [
     spaceTitle: 'Quality Sentinel',
     role: 'QA / Test Engineer',
     responsibilities: 'Test automation, bug triage, quality gates, acceptance criteria validation',
-  },
-  {
-    nickname: 'Nebula',
-    role: 'Full-Stack Developer',
-    responsibilities: 'Works across frontend and backend, and handles edge cases',
   },
 ];
 
@@ -97,9 +97,9 @@ export function QuasarsTeam() {
             {TEAM_NAME}
           </h2>
           <p className="muted">
-            Seven members, one shared goal: practice tools that help students prepare for JAMB and gain the confidence
-            to pass.
+            Six members, one shared goal. The Quasars are in collaboration with Gen 300+.
           </p>
+          <p className="small muted">{TEMPORARY_SITE_NOTE}</p>
         </div>
       </header>
 
@@ -160,6 +160,35 @@ export function QuasarsTeam() {
           michaellegit28.github.io/axiom-academy
         </a>
       </p>
+    </section>
+  );
+}
+
+/** A short, quiet team strip for students on Home. The full roster lives on About. */
+export function QuasarsStrip() {
+  return (
+    <section className="card team-strip" aria-labelledby="strip-title">
+      <div className="team-strip__head">
+        <QuasarsLogo size={56} />
+        <div className="stack-sm">
+          <p className="eyebrow">{TEAM_NAME}</p>
+          <h2 id="strip-title" className="section-title">
+            {COLLABORATION_NOTE}
+          </h2>
+          <p className="muted">{TEMPORARY_SITE_NOTE}</p>
+        </div>
+      </div>
+      <ul className="team-strip__list list-reset">
+        {MEMBERS.map((member) => (
+          <li key={member.nickname} className="team-strip__item">
+            <span className="team-strip__name">{member.nickname}</span>
+            <span className="small muted">{member.role}</span>
+          </li>
+        ))}
+      </ul>
+      <Link to="/about" className="link-arrow">
+        About the project and team
+      </Link>
     </section>
   );
 }

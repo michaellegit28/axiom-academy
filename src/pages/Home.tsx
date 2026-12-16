@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
-import { EmptyState, PageHeader } from '../components/ui';
-import { Icon, type IconName } from '../components/Icon';
+import { EmptyState } from '../components/ui';
+import { Icon } from '../components/Icon';
+import { QuasarsStrip } from '../components/QuasarsTeam';
 import { NameForm } from '../components/NameForm';
 import { QUESTIONS } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
@@ -10,34 +11,6 @@ import { useAttempts } from '../hooks/useAttemptStore';
 import { summarizeHistory } from '../lib/progress';
 import { firstName, timeGreeting, useStudentName } from '../lib/profile';
 import { loadMockDraft } from '../lib/storage';
-
-const FEATURES: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: 'timer',
-    title: 'Exam-style mock',
-    body: 'The JAMB format: 180 questions in 120 minutes, with a question navigator, flags and a submit review.',
-  },
-  {
-    icon: 'calc',
-    title: 'Calculator and diagrams',
-    body: 'A built-in scientific calculator, and diagrams drawn for each question where a picture helps.',
-  },
-  {
-    icon: 'book',
-    title: 'Explanations that teach',
-    body: 'Every answer comes with a short reason, so a wrong guess becomes a lesson you keep.',
-  },
-  {
-    icon: 'target',
-    title: 'Weak topics, surfaced',
-    body: 'Your results are grouped by topic, so you always know what to revise next.',
-  },
-  {
-    icon: 'shield',
-    title: 'Private by design',
-    body: 'No sign-up and no tracking. Your progress lives in this browser and never leaves it.',
-  },
-];
 
 export default function Home() {
   useDocumentTitle();
@@ -60,8 +33,7 @@ export default function Home() {
             <span className="hero__title-accent"> Learn from every mistake.</span>
           </h1>
           <p className="hero__lead">
-            Timed mock exams, subject practice and clear explanations, built to help you find your weak
-            topics before the real examination does.
+            Timed mock exams and subject practice, with a clear reason behind every answer.
           </p>
           <div className="hero__actions">
             <Link to="/exam" className="btn btn--primary btn--lg">
@@ -143,20 +115,7 @@ export default function Home() {
         </section>
       )}
 
-      <section aria-labelledby="features-title">
-        <PageHeader eyebrow="Why Gen 300+" title="Built for focused revision" />
-        <div className="feature-grid">
-          {FEATURES.map((feature) => (
-            <article key={feature.title} className="card feature">
-              <span className="feature__icon">
-                <Icon name={feature.icon} size={22} />
-              </span>
-              <h2 className="feature__title">{feature.title}</h2>
-              <p className="muted">{feature.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <QuasarsStrip />
 
       {QUESTIONS.length === 0 && (
         <EmptyState title="No questions yet" description="The question bank is being prepared." />

@@ -1,10 +1,42 @@
 import { Icon } from '../components/Icon';
-import { QuasarsTeam } from '../components/QuasarsTeam';
+import { QuasarsTeam, TEMPORARY_SITE_NOTE } from '../components/QuasarsTeam';
 import { ThemeSwitch } from '../components/ThemeSwitch';
 import { PageHeader } from '../components/ui';
 import { MOCK_BLUEPRINT, MOCK_DURATION_MINUTES, SUBJECT_MAX_SCORE, TOTAL_MAX_SCORE } from '../data/blueprint';
 import { QUESTIONS } from '../data/questions';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const PLANNED: { title: string; body: string; status?: string }[] = [
+  {
+    title: 'High school exam preparation',
+    body: 'Structured materials and practice assessments for external examinations. We start with Kenya, Ghana, South Africa, Zimbabwe and Nigeria, and more regions will follow.',
+  },
+  {
+    title: 'University courses',
+    body: 'In-depth course materials, learning resources and assessments across different disciplines.',
+  },
+  {
+    title: 'Discovery',
+    body: 'Courses and subjects that go beyond the usual school curriculum, to encourage exploration.',
+  },
+  {
+    title: 'AI study assistant',
+    body: 'Upload your study PDFs and get a structured schedule, quizzes and help with the material.',
+  },
+  {
+    title: 'Open study library',
+    body: 'Publicly available study materials that students can use, and contribute useful resources to.',
+  },
+  {
+    title: 'Academic competitions',
+    body: 'Four categories, including speed tests and other intellectual challenges. Details will be announced.',
+  },
+  {
+    title: 'Lecture transcription',
+    body: 'Capture lecture audio, then turn it into key points, quizzes and notes for revision.',
+    status: 'Under review. Not guaranteed for the first launch.',
+  },
+];
 
 const STEPS = [
   {
@@ -56,6 +88,30 @@ export default function About() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="stack-md" aria-labelledby="project-title">
+        <h2 id="project-title" className="section-title">
+          About the project
+        </h2>
+        <p className="muted">{TEMPORARY_SITE_NOTE}</p>
+        <p className="muted">
+          We are building a learning platform for students in secondary school and university. Our main aim is not
+          fundraising or profit. We want quality education and useful academic resources to be easier to reach.
+        </p>
+        <ol className="planned list-reset">
+          {PLANNED.map((item) => (
+            <li key={item.title} className="card planned__item">
+              <h3 className="step__title">{item.title}</h3>
+              <p className="muted">{item.body}</p>
+              {item.status && <p className="small planned__status">{item.status}</p>}
+            </li>
+          ))}
+        </ol>
+        <p className="small muted">
+          Some features may need a subscription to keep the platform running. We intend to keep prices as affordable as
+          possible, especially for students. The launch date will be announced.
+        </p>
       </section>
 
       <section className="card stack-md" aria-labelledby="format-title">
