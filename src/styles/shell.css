@@ -149,21 +149,14 @@ h2 {
   padding: 0 var(--s-4);
 }
 
-@media (min-width: 900px) {
-  /* A floating bar on wide screens, the way a web app's dock sits. */
+/* Tablets and desktops get a website: a top navigation and no bottom bar. */
+@media (min-width: 760px) {
   .tabbar {
-    left: 50%;
-    right: auto;
-    bottom: var(--s-4);
-    width: min(560px, calc(100% - 32px));
-    transform: translateX(-50%);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    box-shadow: var(--shadow-md);
+    display: none;
   }
 
   .site-main {
-    padding-bottom: calc(var(--tabbar-h) + var(--s-16));
+    padding-bottom: var(--s-16);
   }
 }
 

@@ -555,3 +555,114 @@
 .team__site {
   margin: 0;
 }
+
+/* ---------- Website navigation (tablet and desktop) ---------- */
+.topnav {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .topnav {
+    display: block;
+    flex: 1;
+  }
+
+  .topnav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: var(--s-1);
+  }
+
+  .topnav__link {
+    display: inline-block;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-pill);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+
+  .topnav__link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .topnav__link.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .topnav__link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+/* ---------- Home: team strip ---------- */
+.team-strip {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6);
+}
+
+.team-strip__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.team-strip__head .section-title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.team-strip__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s-3);
+}
+
+.team-strip__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.team-strip__name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.team-strip .link-arrow {
+  justify-self: start;
+}
+
+/* ---------- About: project overview ---------- */
+.planned {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--s-4);
+}
+
+.planned__item {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.planned__item .step__title {
+  margin: 0;
+}
+
+.planned__status {
+  color: var(--warning);
+  font-weight: 600;
+}

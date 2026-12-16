@@ -12,9 +12,9 @@ describe('QuasarsTeam', () => {
     expect(screen.getByRole('img', { name: 'The Quasars logo' })).toBeTruthy();
     const table = screen.getByRole('table');
     const rows = within(table).getAllByRole('row');
-    // One header row plus seven members.
-    expect(rows).toHaveLength(8);
-    expect(within(table).getByRole('rowheader', { name: 'Nebula' })).toBeTruthy();
+    // One header row plus six members.
+    expect(rows).toHaveLength(7);
+    expect(within(table).queryByRole('rowheader', { name: 'Nebula' })).toBeNull();
     expect(within(table).getByRole('rowheader', { name: 'Nova Henry' })).toBeTruthy();
   });
 
