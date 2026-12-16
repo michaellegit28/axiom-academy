@@ -50,9 +50,9 @@ describe('countdown', () => {
   });
 
   it('finds the soonest key date across boards and skips pending ones', () => {
-    // On 13 January the SA results (12 Jan) have passed. JAMB's closing date is unverified, so the next confirmed date is DE sales.
+    // On 13 January the SA results (12 Jan) have passed, so the next confirmed date is JAMB's registration close.
     const next = nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-13'));
-    expect(next?.event.id).toBe('jamb-de');
+    expect(next?.event.id).toBe('jamb-reg-close');
     // Before results day, the results date is the soonest.
     expect(nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-01'))?.event.id).toBe('za-results');
   });
@@ -80,7 +80,8 @@ describe('exam board data', () => {
     expect(groups.live.every((e) => e.event.status === 'official' && e.countdown?.state === 'open')).toBe(true);
     expect(groups.upcoming.every((e) => e.event.status === 'official')).toBe(true);
     expect(groups.unverified.every((e) => e.event.status !== 'official')).toBe(true);
-    expect(groups.unverified.some((e) => e.event.id === 'jamb-reg-close')).toBe(true);
+    expect(groups.unverified.some((e) => e.event.id === 'jamb-reg-close')).toBe(false);
+    expect(groups.unverified.some((e) => e.event.id === 'zw-2027')).toBe(true);
     // Finished dates are left out.
     expect(groups.upcoming.some((e) => e.event.id === 'za-results')).toBe(false);
     // Upcoming confirmed dates are sorted soonest first.
