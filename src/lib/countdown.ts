@@ -1,4 +1,4 @@
-import type { EventKind, ExamBoard, ExamEvent } from '../data/examBoards';
+import type { DateStatus, EventKind, ExamBoard, ExamEvent } from '../data/examBoards';
 
 /** Nigeria time. Every date in the exam-board data is read in this zone. */
 const WAT = '+01:00';
@@ -26,14 +26,14 @@ export interface Countdown {
   target: number;
 }
 
-/** The window during which an event is relevant, or null when it has no exact date. */
+/**
+ * The window during which an event is relevant, or null when it has no exact date.
+ * A deadline is open from the start of time until the end of its closing day.
+ */
 export function eventWindow(event: ExamEvent): { from: number; to: number } | null {
   if (!event.start) return null;
-  const from = startOfDay(event.start);
-  // A registration deadline closes at the end of its day. Other events run to the end of their last day.
-  const last = event.end ?? event.start;
-  const to = endOfDay(last);
-  return { from, to };
+  if (event.kind === 'deadline') return { from: 0, to: endOfDay(event.start) };
+  return { from: startOfDay(event.start), to: endOfDay(event.end ?? event.start) };
 }
 
 export function countdownFor(event: ExamEvent, now: number): Countdown | null {
@@ -62,10 +62,11 @@ export function countdownFor(event: ExamEvent, now: number): Countdown | null {
 /** Plain-English label for a countdown, matched to the kind of event. */
 export function countdownLabel(kind: EventKind, state: CountdownState): string {
   if (state === 'past') {
-    if (kind === 'registration') return 'Closed';
+    if (kind === 'registration' || kind === 'deadline') return 'Closed';
     if (kind === 'exam' || kind === 'mock') return 'Finished';
     return 'Released';
   }
+  if (kind === 'deadline') return 'Closes in';
   if (kind === 'registration') return state === 'upcoming' ? 'Opens in' : 'Closes in';
   if (kind === 'exam' || kind === 'mock') return state === 'upcoming' ? 'Starts in' : 'Ends in';
   return 'Due in';
@@ -85,12 +86,12 @@ export interface KeyDate {
   countdown: Countdown;
 }
 
-/** The soonest dated event that has not finished, across all boards. Pending dates are skipped. */
+/** The soonest unfinished date that is confirmed by an official source. Unverified dates are never featured. */
 export function nextKeyDate(boards: readonly ExamBoard[], now: number): KeyDate | null {
   let best: KeyDate | null = null;
   for (const board of boards) {
     for (const event of board.events) {
-      if (event.status === 'pending') continue;
+      if (event.status !== 'official') continue;
       const countdown = countdownFor(event, now);
       if (!countdown || countdown.state === 'past') continue;
       if (!best || countdown.target < best.countdown.target) {
@@ -99,4 +100,60 @@ export function nextKeyDate(boards: readonly ExamBoard[], now: number): KeyDate 
     }
   }
   return best;
+}
+
+export interface DateEntry {
+  board: ExamBoard;
+  event: ExamEvent;
+  countdown: Countdown | null;
+  status: DateStatus;
+}
+
+export interface DateGroups {
+  /** Official dates open right now, soonest closing first. */
+  live: DateEntry[];
+  /** Official dates still to come, soonest first. */
+  upcoming: DateEntry[];
+  /** Dates not yet confirmed by an official source, earliest first. Undated entries come last. */
+  unverified: DateEntry[];
+}
+
+/**
+ * Splits every board's dates into the order students should read them:
+ * confirmed and running now, confirmed and upcoming, then everything unverified.
+ * Finished dates are left out, so the page stays focused on what matters.
+ */
+export function groupDates(boards: readonly ExamBoard[], now: number): DateGroups {
+  const live: DateEntry[] = [];
+  const upcoming: DateEntry[] = [];
+  const unverified: DateEntry[] = [];
+
+  for (const board of boards) {
+    for (const event of board.events) {
+      const countdown = countdownFor(event, now);
+      if (countdown?.state === 'past') continue;
+      const entry: DateEntry = { board, event, countdown, status: event.status };
+      if (event.status !== 'official') {
+        unverified.push(entry);
+      } else if (countdown?.state === 'open') {
+        live.push(entry);
+      } else if (countdown?.state === 'upcoming') {
+        upcoming.push(entry);
+      } else if (!countdown) {
+        // Official but with no exact date (for example "May–June 2027"). Show it with the upcoming dates.
+        upcoming.push(entry);
+      }
+    }
+  }
+
+  const byTarget = (a: DateEntry, b: DateEntry) => (a.countdown?.target ?? Infinity) - (b.countdown?.target ?? Infinity);
+  const byStart = (a: DateEntry, b: DateEntry) => {
+    const sa = a.event.start ? startOfDay(a.event.start) : Infinity;
+    const sb = b.event.start ? startOfDay(b.event.start) : Infinity;
+    return sa - sb;
+  };
+  live.sort(byTarget);
+  upcoming.sort(byTarget);
+  unverified.sort(byStart);
+  return { live, upcoming, unverified };
 }

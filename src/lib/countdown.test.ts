@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAM_BOARDS, type ExamEvent } from '../data/examBoards';
-import { countdownFor, countdownLabel, endOfDay, eventWindow, nextKeyDate, startOfDay } from './countdown';
+import { countdownFor, countdownLabel, endOfDay, eventWindow, groupDates, nextKeyDate, startOfDay } from './countdown';
 
 const DAY = 86_400_000;
 
@@ -23,12 +23,13 @@ describe('countdown', () => {
   });
 
   it('counts down to the end of a deadline while it is open', () => {
-    const e = event({ kind: 'registration', start: '2027-01-15' });
+    const e = event({ kind: 'deadline', start: '2027-01-15' });
     const now = startOfDay('2027-01-15') + 2 * 3_600_000;
     const countdown = countdownFor(e, now);
     expect(countdown?.state).toBe('open');
     expect(countdown?.days).toBe(0);
     expect(countdown?.target).toBe(endOfDay('2027-01-15'));
+    expect(countdownLabel('deadline', 'open')).toBe('Closes in');
   });
 
   it('reports a finished event as past', () => {
@@ -49,9 +50,9 @@ describe('countdown', () => {
   });
 
   it('finds the soonest key date across boards and skips pending ones', () => {
-    // On 13 January the SA results (12 Jan) have passed, so the next date is JAMB's registration close.
+    // On 13 January the SA results (12 Jan) have passed. JAMB's closing date is unverified, so the next confirmed date is DE sales.
     const next = nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-13'));
-    expect(next?.event.id).toBe('jamb-reg-close');
+    expect(next?.event.id).toBe('jamb-de');
     // Before results day, the results date is the soonest.
     expect(nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-01'))?.event.id).toBe('za-results');
   });
@@ -71,6 +72,20 @@ describe('exam board data', () => {
     for (const board of EXAM_BOARDS) {
       for (const source of board.sources) expect(source.url.startsWith('https://'), source.url).toBe(true);
     }
+  });
+
+  it('groups dates: live and upcoming confirmed first, unverified last', () => {
+    const now = startOfDay('2027-01-13');
+    const groups = groupDates(EXAM_BOARDS, now);
+    expect(groups.live.every((e) => e.event.status === 'official' && e.countdown?.state === 'open')).toBe(true);
+    expect(groups.upcoming.every((e) => e.event.status === 'official')).toBe(true);
+    expect(groups.unverified.every((e) => e.event.status !== 'official')).toBe(true);
+    expect(groups.unverified.some((e) => e.event.id === 'jamb-reg-close')).toBe(true);
+    // Finished dates are left out.
+    expect(groups.upcoming.some((e) => e.event.id === 'za-results')).toBe(false);
+    // Upcoming confirmed dates are sorted soonest first.
+    const targets = groups.upcoming.map((e) => e.countdown?.target ?? Infinity);
+    expect([...targets].sort((a, b) => a - b)).toEqual(targets);
   });
 
   it('holds the JAMB dates from the official timetable', () => {
