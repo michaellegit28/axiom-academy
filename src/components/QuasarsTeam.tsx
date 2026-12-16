@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import quasarsLogo from '../assets/quasars-logo.jpg';
 import { Icon } from './Icon';
 
 export const TEAM_NAME = 'The Quasars';
@@ -18,7 +19,7 @@ interface Member {
 
 export const MEMBERS: readonly Member[] = [
   {
-    nickname: 'Michael Fortune',
+    nickname: 'Nova Henry',
     spaceTitle: 'The Architect',
     role: 'Tech Lead / System Design',
     responsibilities: 'High-level architecture, API contracts, code reviews, technical decisions',
@@ -30,22 +31,22 @@ export const MEMBERS: readonly Member[] = [
     responsibilities: 'Backlog grooming, sprint planning, stakeholder communication, removing blockers',
   },
   {
-    nickname: 'Nova Henry',
+    nickname: 'Adebisi',
+    spaceTitle: 'Systems Navigator',
+    role: 'DevOps / Full-Stack',
+    responsibilities: 'CI/CD pipelines, cloud infrastructure, deployment automation, monitoring',
+  },
+  {
+    nickname: 'Michael Fortune',
     spaceTitle: 'Core Engineer',
     role: 'Backend Lead',
     responsibilities: 'Database design, server logic, performance optimisation, API development',
   },
   {
-    nickname: 'Black Hole',
+    nickname: 'Jonas Kahnwald',
     spaceTitle: 'Interface Pilot',
     role: 'Frontend Lead',
     responsibilities: 'UI implementation, design systems, user experience, client-side performance',
-  },
-  {
-    nickname: 'Adebisi',
-    spaceTitle: 'Systems Navigator',
-    role: 'DevOps / Full-Stack',
-    responsibilities: 'CI/CD pipelines, cloud infrastructure, deployment automation, monitoring',
   },
   {
     nickname: 'Luna',
@@ -55,34 +56,17 @@ export const MEMBERS: readonly Member[] = [
   },
 ];
 
-/**
- * The Quasars emblem: a bright core driving two opposing jets, crossed by an
- * orbit, on a starfield. Drawn in SVG so it stays sharp at any size.
- */
+/** The Quasars emblem, supplied by the team. */
 export function QuasarsLogo({ size = 64 }: { size?: number }) {
   return (
-    <svg
+    <img
       className="team-logo"
+      src={quasarsLogo}
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      role="img"
-      aria-label="The Quasars logo"
-    >
-      <circle cx="32" cy="32" r="31" className="team-logo__bg" />
-      <g className="team-logo__stars">
-        <circle cx="10" cy="14" r="1.2" />
-        <circle cx="52" cy="50" r="1.4" />
-        <circle cx="48" cy="12" r="1" />
-        <circle cx="13" cy="50" r="1" />
-        <circle cx="56" cy="30" r="0.9" />
-      </g>
-      <ellipse cx="32" cy="32" rx="23" ry="8" transform="rotate(-24 32 32)" className="team-logo__orbit" />
-      <path d="M32 32 L49 9" className="team-logo__jet" />
-      <path d="M32 32 L15 55" className="team-logo__jet" />
-      <circle cx="32" cy="32" r="12" className="team-logo__glow" />
-      <circle cx="32" cy="32" r="6.5" className="team-logo__core" />
-    </svg>
+      alt="The Quasars logo"
+      decoding="async"
+    />
   );
 }
 
@@ -186,6 +170,14 @@ export function QuasarsStrip() {
           </li>
         ))}
       </ul>
+      <div className="team-strip__contact">
+        <p className="small">
+          <strong>Questions, or want an examination board listed?</strong> Message Nova Henry on Telegram.
+        </p>
+        <a className="btn btn--primary" href={TEAM_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+          Message Nova Henry on Telegram
+        </a>
+      </div>
       <Link to="/about" className="link-arrow">
         About the project and team
       </Link>

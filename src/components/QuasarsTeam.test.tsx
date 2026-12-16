@@ -16,6 +16,8 @@ describe('QuasarsTeam', () => {
     expect(rows).toHaveLength(7);
     expect(within(table).queryByRole('rowheader', { name: 'Nebula' })).toBeNull();
     expect(within(table).getByRole('rowheader', { name: 'Nova Henry' })).toBeTruthy();
+    expect(within(table).getByRole('rowheader', { name: 'Jonas Kahnwald' })).toBeTruthy();
+    expect(within(table).queryByRole('rowheader', { name: 'Black Hole' })).toBeNull();
   });
 
   it('links the examination board request to Nova Henry on Telegram', () => {

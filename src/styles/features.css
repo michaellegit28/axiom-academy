@@ -480,35 +480,11 @@
   line-height: var(--leading-tight);
 }
 
-.team-logo__bg {
-  fill: var(--primary);
-}
-
-.team-logo__stars circle {
-  fill: #ffffff;
-  opacity: 0.85;
-}
-
-.team-logo__orbit {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.7);
-  stroke-width: 1.4;
-}
-
-.team-logo__jet {
-  stroke: #ffffff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  opacity: 0.9;
-}
-
-.team-logo__glow {
-  fill: #ffffff;
-  opacity: 0.25;
-}
-
-.team-logo__core {
-  fill: #ffffff;
+.team-logo {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow-md);
 }
 
 .team__table-wrap {
@@ -665,4 +641,20 @@
 .planned__status {
   color: var(--warning);
   font-weight: 600;
+}
+
+.team-strip__contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.team-strip__contact p {
+  margin: 0;
+  max-width: 52ch;
 }
