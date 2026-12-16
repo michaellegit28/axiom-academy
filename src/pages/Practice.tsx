@@ -41,15 +41,26 @@ export default function Practice() {
   return <PracticeSession key={subject.id} subjectId={subject.id} />;
 }
 
-function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
+interface PracticeSessionProps {
+  subjectId: SubjectId;
+  /** Question source. Defaults to the JAMB bank. */
+  bank?: readonly Question[];
+  /** Name shown in the header and session footer. Defaults to the subject name. */
+  title?: string;
+  /** Whether the bank is split into Gen Mocks. Banks without Gen Mocks hide the picker. */
+  mocks?: boolean;
+}
+
+export function PracticeSession({ subjectId, bank = QUESTIONS, title, mocks = true }: PracticeSessionProps) {
   const navigate = useNavigate();
   const { add } = useAttempts();
   const name = useStudentName();
   const subject = getSubject(subjectId);
+  const label = title ?? subject?.name ?? 'Practice';
 
   const topics = useMemo(
-    () => [...new Set(QUESTIONS.filter((q) => q.subject === subjectId).map((q) => q.topic))],
-    [subjectId],
+    () => [...new Set(bank.filter((q) => q.subject === subjectId).map((q) => q.topic))],
+    [subjectId, bank],
   );
 
   const [topic, setTopic] = useState<string>('all');
@@ -69,13 +80,13 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
 
   const pool = useMemo(
     () =>
-      QUESTIONS.filter(
+      bank.filter(
         (q) =>
           q.subject === subjectId &&
-          mockOf(q) === mock &&
+          (!mocks || mockOf(q) === mock) &&
           (topic === 'all' || q.topic === topic),
       ),
-    [subjectId, topic, mock],
+    [bank, subjectId, topic, mock, mocks],
   );
 
   const requested = Number.parseInt(sizeText, 10);
@@ -122,7 +133,7 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
       <div className="container stack-lg">
         <PageHeader
           eyebrow="Practice"
-          title={subject?.name ?? 'Practice'}
+          title={label}
           description={
             name
               ? `${firstName(name)}, choose how many questions you want today. Pick any number, from one to the whole topic.`
@@ -136,22 +147,24 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
         />
 
         <div className="setup card">
-          <fieldset className="field-group">
-            <legend>Gen Mock</legend>
-            <select
-              className="gen-mock-select"
-              value={mock}
-              onChange={(event) => setMock(Number(event.target.value))}
-              aria-label="Gen Mock"
-            >
-              {GEN_MOCKS.map((n) => (
-                <option key={n} value={n}>
-                  Gen Mock {n}
-                </option>
-              ))}
-            </select>
-            <p className="small muted">Each Gen Mock is a full paper of {MOCK_BLUEPRINT[subjectId]} questions. Practise one at a time.</p>
-          </fieldset>
+          {mocks && (
+            <fieldset className="field-group">
+              <legend>Gen Mock</legend>
+              <select
+                className="gen-mock-select"
+                value={mock}
+                onChange={(event) => setMock(Number(event.target.value))}
+                aria-label="Gen Mock"
+              >
+                {GEN_MOCKS.map((n) => (
+                  <option key={n} value={n}>
+                    Gen Mock {n}
+                  </option>
+                ))}
+              </select>
+              <p className="small muted">Each Gen Mock is a full paper of {MOCK_BLUEPRINT[subjectId]} questions. Practise one at a time.</p>
+            </fieldset>
+          )}
 
           <fieldset className="field-group">
             <legend>Topic</legend>
@@ -306,7 +319,7 @@ function PracticeSession({ subjectId }: { subjectId: SubjectId }) {
       </nav>
 
       <p className="small muted">
-        {name ? `${firstName(name)}, you` : 'You'} are practising {subject?.name}. Your score is saved to this browser when
+        {name ? `${firstName(name)}, you` : 'You'} are practising {label}. Your score is saved to this browser when
         you finish.
       </p>
 
