@@ -6,7 +6,7 @@ export const TEAM_NAME = 'The Quasars';
 export const TEAM_WEBSITE = 'https://michaellegit28.github.io/axiom-academy';
 export const TEAM_CONTACT_URL = 'https://t.me/novahenry78';
 
-export const COLLABORATION_NOTE = 'The Quasars are in collaboration with Gen 300+.';
+export const COLLABORATION_NOTE = 'The Quasars is a team of developers, in collaboration with Gen 300+.';
 export const TEMPORARY_SITE_NOTE =
   'This website is a temporary study site for students, and for students on our wait-list for the main project.';
 
@@ -21,7 +21,7 @@ export const MEMBERS: readonly Member[] = [
   {
     nickname: 'Nova Henry',
     spaceTitle: 'The Architect',
-    role: 'Tech Lead / System Design',
+    role: 'Tech Lead / System Design · Team leader',
     responsibilities: 'High-level architecture, API contracts, code reviews, technical decisions',
   },
   {
@@ -81,7 +81,7 @@ export function QuasarsTeam() {
             {TEAM_NAME}
           </h2>
           <p className="muted">
-            Six members, one shared goal. The Quasars are in collaboration with Gen 300+.
+            A team of developers: six members, one shared goal, and in collaboration with Gen 300+.
           </p>
           <p className="small muted">{TEMPORARY_SITE_NOTE}</p>
         </div>
@@ -130,7 +130,7 @@ export function QuasarsTeam() {
             <Icon name="book" size={18} /> List an examination board
           </h3>
           <p className="muted">
-            To request that an examination board be listed on this site, contact Nova Henry on Telegram.
+            To request that an examination board be listed on this site, contact our team leader, Nova Henry, on Telegram.
           </p>
           <a className="btn btn--primary" href={TEAM_CONTACT_URL} target="_blank" rel="noopener noreferrer">
             Message Nova Henry on Telegram
@@ -172,7 +172,7 @@ export function QuasarsStrip() {
       </ul>
       <div className="team-strip__contact">
         <p className="small">
-          <strong>Questions, or want an examination board listed?</strong> Message Nova Henry on Telegram.
+          <strong>Questions, or want an examination board listed?</strong> Reach our team leader, Nova Henry, on Telegram.
         </p>
         <a className="btn btn--primary" href={TEAM_CONTACT_URL} target="_blank" rel="noopener noreferrer">
           Message Nova Henry on Telegram

@@ -5,6 +5,7 @@ import { firstName, useStudentName } from '../lib/profile';
 import { Brand } from './Brand';
 import { Icon, type IconName } from './Icon';
 import { NameDialog } from './NameDialog';
+import { ShareButton } from './ShareButton';
 
 /** The five destinations of the bottom bar, in the order a student uses them. */
 const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -100,8 +101,11 @@ export function Layout() {
       <main id="main" className="site-main" tabIndex={-1}>
         <Outlet />
         <p className="app-note small muted">
-          The Quasars are in collaboration with Gen 300+. Gen 300+ is an independent study aid, not affiliated with JAMB.{' '}
+          The Quasars is a team of developers, in collaboration with Gen 300+. Gen 300+ is an independent study aid, not affiliated with JAMB.{' '}
           <NavLink to="/about">About and privacy</NavLink>
+        </p>
+        <p className="app-note__share">
+          <ShareButton className="btn btn--ghost btn--sm" />
         </p>
       </main>
 
