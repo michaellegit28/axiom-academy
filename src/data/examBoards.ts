@@ -7,12 +7,12 @@
  *
  * Status:
  *  - official: published by the board or the government calendar.
- *  - check:    official sources disagree on this date. Confirm before relying on it.
+ *  - unverified: not yet confirmed by an official source for the whole country. Shown at the bottom.
  *  - proposed: a proposal or window, not yet a final timetable.
  *  - pending:  no date published yet.
  */
 
-export type DateStatus = 'official' | 'check' | 'proposed' | 'pending';
+export type DateStatus = 'official' | 'unverified' | 'proposed' | 'pending';
 /** registration: a window with an opening and a closing day. deadline: a single closing day. */
 export type EventKind = 'registration' | 'deadline' | 'mock' | 'exam' | 'results' | 'update';
 
@@ -273,29 +273,37 @@ export const EXAM_BOARDS: readonly ExamBoard[] = [
     country: 'South Africa',
     exam: 'National Senior Certificate (NSC)',
     checked: '2026-12-16',
-    sources: [{ label: 'Western Cape NSC exams', url: 'https://www.westerncape.gov.za/education/national-senior-certificate-nsc-exams' }],
+    sources: [{ label: 'DBE statement on 2027 registration', url: 'https://x.com/DBE_SA/status/2109635987978526820' }],
     events: [
-      {
-        id: 'za-results',
-        kind: 'results',
-        label: '2026 matric results released',
-        start: '2027-01-12',
-        status: 'official',
-        note: 'Western Cape date. Results are collected at schools there.',
-      },
       {
         id: 'za-reg',
         kind: 'deadline',
         label: 'Registration for May/June 2027 closes',
-        start: '2027-02-05',
-        status: 'official',
-        note: 'Western Cape closes 5 Feb 2027. Gauteng closes 6 Feb 2027. Check your province.',
+        when: 'Early February 2027 (varies by province)',
+        status: 'unverified',
+        note: 'Registration closes on different days in each province. Check with your district office. Second Chance classes are free, but attending them does not register you for the exam.',
+      },
+      {
+        id: 'za-results',
+        kind: 'results',
+        label: '2026 matric results',
+        when: 'Expected January 2027',
+        status: 'unverified',
+        note: 'Release date not yet confirmed nationally.',
       },
       {
         id: 'za-exam',
         kind: 'exam',
         label: 'May/June 2027 NSC examinations',
         when: 'May–June 2027',
+        status: 'pending',
+        note: 'The timetable has not been published.',
+      },
+      {
+        id: 'za-exam-oct',
+        kind: 'exam',
+        label: 'October/November 2027 NSC examinations',
+        when: 'October–November 2027',
         status: 'pending',
         note: 'The timetable has not been published.',
       },
