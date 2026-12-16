@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 
 const STATUS_TEXT: Record<DateStatus, string> = {
   official: 'Official',
-  check: 'Check the source',
+  unverified: 'Unverified',
   proposed: 'Proposed',
   pending: 'Not yet published',
 };

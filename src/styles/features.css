@@ -786,7 +786,7 @@
   color: var(--primary);
 }
 
-.status--check {
+.status--unverified {
   background: var(--warning-soft);
   color: var(--warning);
 }

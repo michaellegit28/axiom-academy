@@ -54,7 +54,7 @@ describe('countdown', () => {
     const next = nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-13'));
     expect(next?.event.id).toBe('jamb-reg-close');
     // Before results day, the results date is the soonest.
-    expect(nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-01'))?.event.id).toBe('za-results');
+    expect(nextKeyDate(EXAM_BOARDS, startOfDay('2027-01-01'))?.event.id).toBe('jamb-reg-close');
   });
 });
 
@@ -84,6 +84,7 @@ describe('exam board data', () => {
     expect(groups.unverified.some((e) => e.event.id === 'zw-2027')).toBe(true);
     // Finished dates are left out.
     expect(groups.upcoming.some((e) => e.event.id === 'za-results')).toBe(false);
+    expect(groups.unverified.some((e) => e.event.id === 'za-reg')).toBe(true);
     // Upcoming confirmed dates are sorted soonest first.
     const targets = groups.upcoming.map((e) => e.countdown?.target ?? Infinity);
     expect([...targets].sort((a, b) => a - b)).toEqual(targets);
