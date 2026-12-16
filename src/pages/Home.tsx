@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { EmptyState } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { QuasarsStrip } from '../components/QuasarsTeam';
+import { ShareButton } from '../components/ShareButton';
 import { NameForm } from '../components/NameForm';
 import { QUESTIONS } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
@@ -42,6 +43,7 @@ export default function Home() {
             <Link to="/subjects" className="btn btn--ghost btn--lg">
               Practise by subject <Icon name="arrow-right" size={18} />
             </Link>
+            <ShareButton />
           </div>
           <dl className="hero__stats">
             <div>

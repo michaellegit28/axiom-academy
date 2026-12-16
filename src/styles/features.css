@@ -658,3 +658,8 @@
   margin: 0;
   max-width: 52ch;
 }
+
+/* ---------- Share ---------- */
+.app-note__share {
+  margin-top: var(--s-3);
+}
